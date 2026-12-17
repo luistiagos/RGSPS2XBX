@@ -433,6 +433,26 @@ std::vector<InputBindingKey> XInputSource::EnumerateMotors()
 	return ret;
 }
 
+void XInputSource::GetStandardGenericBindingMapping(s32 player_id, InputManager::GenericInputBindingMapping* mapping)
+{
+	for (u32 i = 0; i < std::size(s_xinput_generic_binding_axis_mapping); i++)
+	{
+		const GenericInputBinding negative = s_xinput_generic_binding_axis_mapping[i][0];
+		const GenericInputBinding positive = s_xinput_generic_binding_axis_mapping[i][1];
+		if (negative != GenericInputBinding::Unknown)
+			mapping->emplace_back(negative, fmt::format("XInput-{}/-{}", player_id, s_axis_setting_names[i]));
+
+		if (positive != GenericInputBinding::Unknown)
+			mapping->emplace_back(positive, fmt::format("XInput-{}/+{}", player_id, s_axis_setting_names[i]));
+	}
+	for (u32 i = 0; i < std::size(s_xinput_generic_binding_button_mapping); i++)
+	{
+		const GenericInputBinding binding = s_xinput_generic_binding_button_mapping[i];
+		if (binding != GenericInputBinding::Unknown)
+			mapping->emplace_back(binding, fmt::format("XInput-{}/{}", player_id, s_button_setting_names[i]));
+	}
+}
+
 bool XInputSource::GetGenericBindingMapping(const std::string_view device, InputManager::GenericInputBindingMapping* mapping)
 {
 	if (!device.starts_with("XInput-"))
@@ -447,22 +467,7 @@ bool XInputSource::GetGenericBindingMapping(const std::string_view device, Input
 
 	// assume all buttons are present.
 	const s32 pid = player_id.value();
-	for (u32 i = 0; i < std::size(s_xinput_generic_binding_axis_mapping); i++)
-	{
-		const GenericInputBinding negative = s_xinput_generic_binding_axis_mapping[i][0];
-		const GenericInputBinding positive = s_xinput_generic_binding_axis_mapping[i][1];
-		if (negative != GenericInputBinding::Unknown)
-			mapping->emplace_back(negative, fmt::format("XInput-{}/-{}", pid, s_axis_setting_names[i]));
-
-		if (positive != GenericInputBinding::Unknown)
-			mapping->emplace_back(positive, fmt::format("XInput-{}/+{}", pid, s_axis_setting_names[i]));
-	}
-	for (u32 i = 0; i < std::size(s_xinput_generic_binding_button_mapping); i++)
-	{
-		const GenericInputBinding binding = s_xinput_generic_binding_button_mapping[i];
-		if (binding != GenericInputBinding::Unknown)
-			mapping->emplace_back(binding, fmt::format("XInput-{}/{}", pid, s_button_setting_names[i]));
-	}
+	GetStandardGenericBindingMapping(pid, mapping);
 
 	if (m_controllers[pid].has_small_motor)
 		mapping->emplace_back(GenericInputBinding::SmallMotor, fmt::format("XInput-{}/SmallMotor", pid));

@@ -562,6 +562,18 @@ bool VMManager::Internal::CheckSettingsVersion()
 	return (bsi->GetUIntValue("UI", "SettingsVersion", &settings_version) && settings_version == SETTINGS_VERSION);
 }
 
+#if defined(WINRT_XBOX)
+bool VMManager::Internal::RestoreMissingControllerBindings()
+{
+	SettingsInterface* bsi = Host::Internal::GetBaseSettingsLayer();
+	if (HasAnyBindingsForPad(*bsi, 0))
+		return false;
+
+	// Returns false without touching the config if the user set the port's type to Not Connected.
+	return Pad::MapStandardController(*bsi, 0);
+}
+#endif
+
 void VMManager::Internal::LoadStartupSettings()
 {
 	SettingsInterface* bsi = Host::Internal::GetBaseSettingsLayer();

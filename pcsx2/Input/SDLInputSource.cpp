@@ -1701,6 +1701,25 @@ std::vector<InputBindingKey> SDLInputSource::EnumerateMotors()
 	return ret;
 }
 
+void SDLInputSource::GetStandardGenericBindingMapping(s32 player_id, InputManager::GenericInputBindingMapping* mapping)
+{
+	for (u32 i = 0; i < std::size(s_sdl_generic_binding_axis_mapping); i++)
+	{
+		const GenericInputBinding negative = s_sdl_generic_binding_axis_mapping[i][0];
+		const GenericInputBinding positive = s_sdl_generic_binding_axis_mapping[i][1];
+		if (negative != GenericInputBinding::Unknown)
+			mapping->emplace_back(negative, fmt::format("SDL-{}/-{}", player_id, s_sdl_axis_setting_names[i]));
+		if (positive != GenericInputBinding::Unknown)
+			mapping->emplace_back(positive, fmt::format("SDL-{}/+{}", player_id, s_sdl_axis_setting_names[i]));
+	}
+	for (u32 i = 0; i < std::size(s_sdl_generic_binding_button_mapping); i++)
+	{
+		const GenericInputBinding binding = s_sdl_generic_binding_button_mapping[i];
+		if (binding != GenericInputBinding::Unknown)
+			mapping->emplace_back(binding, fmt::format("SDL-{}/{}", player_id, s_sdl_button_setting_names[i]));
+	}
+}
+
 bool SDLInputSource::GetGenericBindingMapping(const std::string_view device, InputManager::GenericInputBindingMapping* mapping)
 {
 	if (!device.starts_with("SDL-"))
@@ -1714,21 +1733,7 @@ bool SDLInputSource::GetGenericBindingMapping(const std::string_view device, Inp
 	ControllerDataVector::iterator it = GetControllerDataForPlayerId(pid);
 	if (it == m_controllers.end())
 	{
-		for (u32 i = 0; i < std::size(s_sdl_generic_binding_axis_mapping); i++)
-		{
-			const GenericInputBinding negative = s_sdl_generic_binding_axis_mapping[i][0];
-			const GenericInputBinding positive = s_sdl_generic_binding_axis_mapping[i][1];
-			if (negative != GenericInputBinding::Unknown)
-				mapping->emplace_back(negative, fmt::format("SDL-{}/-{}", pid, s_sdl_axis_setting_names[i]));
-			if (positive != GenericInputBinding::Unknown)
-				mapping->emplace_back(positive, fmt::format("SDL-{}/+{}", pid, s_sdl_axis_setting_names[i]));
-		}
-		for (u32 i = 0; i < std::size(s_sdl_generic_binding_button_mapping); i++)
-		{
-			const GenericInputBinding binding = s_sdl_generic_binding_button_mapping[i];
-			if (binding != GenericInputBinding::Unknown)
-				mapping->emplace_back(binding, fmt::format("SDL-{}/{}", pid, s_sdl_button_setting_names[i]));
-		}
+		GetStandardGenericBindingMapping(pid, mapping);
 		mapping->emplace_back(GenericInputBinding::SmallMotor, fmt::format("SDL-{}/Haptic", pid));
 		mapping->emplace_back(GenericInputBinding::LargeMotor, fmt::format("SDL-{}/Haptic", pid));
 		return true;

@@ -279,6 +279,12 @@ namespace VMManager
 		/// Checks settings version. Call once on startup. If it returns false, you should prompt the user to reset.
 		bool CheckSettingsVersion();
 
+#if defined(WINRT_XBOX)
+		/// Maps the first controller to port 1 if the base settings have no bindings at all for it.
+		/// Returns true if the settings were changed, and need to be saved. Call once on startup.
+		bool RestoreMissingControllerBindings();
+#endif
+
 		/// Loads early settings. Call once on startup.
 		void LoadStartupSettings();
 

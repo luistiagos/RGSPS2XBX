@@ -48,6 +48,10 @@ public:
 	static u32 ParseRGBForPlayerId(const std::string_view str, u32 player_id);
 	static void ResetRGBForAllPlayers(SettingsInterface& si);
 
+	/// Maps the buttons and axes of a standard gamepad. Unlike GetGenericBindingMapping(), this doesn't need
+	/// the source to be initialized, so it can be used to generate the default config.
+	static void GetStandardGenericBindingMapping(s32 player_id, InputManager::GenericInputBindingMapping* mapping);
+
 private:
 	struct ControllerData
 	{

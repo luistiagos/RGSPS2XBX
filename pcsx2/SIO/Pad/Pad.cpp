@@ -13,6 +13,9 @@
 #include "SIO/Sio.h"
 
 #include "Input/SDLInputSource.h"
+#if defined(WINRT_XBOX)
+#include "Input/XInputSource.h"
+#endif
 
 #include "IconsFontAwesome.h"
 
@@ -217,14 +220,13 @@ void Pad::SetDefaultControllerConfig(SettingsInterface& si)
 #if !defined(WINRT_XBOX)
 	MapController(si, 0, InputManager::GetGenericBindingMapping("Keyboard"));
 #else
-	const std::string preferred = si.GetStringValue("InputSources", "PreferredControllerSource", "SDL");
-	const std::string prefix = (preferred == "XInput") ? "XInput" : "SDL";
-
-	MapController(si, 0, InputManager::GetGenericBindingMapping(fmt::format("{}-0", prefix))); // Port 1 / 1A
-	MapController(si, 1, InputManager::GetGenericBindingMapping(fmt::format("{}-1", prefix))); // Port 2 / 2A
-	MapController(si, 2, InputManager::GetGenericBindingMapping(fmt::format("{}-2", prefix))); // Port 1B
-	MapController(si, 3, InputManager::GetGenericBindingMapping(fmt::format("{}-3", prefix))); // Port 1C
-	MapController(si, 4, InputManager::GetGenericBindingMapping(fmt::format("{}-4", prefix))); // Port 1D
+	// On first boot we get called before the input sources are created, so InputManager::GetGenericBindingMapping()
+	// would return nothing, and we'd save a config where the controller doesn't work in games.
+	MapStandardController(si, 0); // Port 1 / 1A
+	MapStandardController(si, 1); // Port 2 / 2A
+	MapStandardController(si, 2); // Port 1B
+	MapStandardController(si, 3); // Port 1C
+	MapStandardController(si, 4); // Port 1D
 #endif
 }
 
@@ -501,6 +503,28 @@ bool Pad::MapController(SettingsInterface& si, u32 controller,
 
 	return (num_mappings > 0);
 }
+
+#if defined(WINRT_XBOX)
+bool Pad::MapStandardController(SettingsInterface& si, u32 controller)
+{
+	const bool use_xinput = InputManager::IsInputSourceEnabled(si, InputSourceType::XInput) &&
+	                        (!InputManager::IsInputSourceEnabled(si, InputSourceType::SDL) ||
+								si.GetStringValue("InputSources", "PreferredControllerSource", "SDL") == "XInput");
+
+	InputManager::GenericInputBindingMapping mapping;
+	if (use_xinput)
+		XInputSource::GetStandardGenericBindingMapping(static_cast<s32>(controller), &mapping);
+	else
+		SDLInputSource::GetStandardGenericBindingMapping(static_cast<s32>(controller), &mapping);
+
+	// We can't ask the controller what it supports yet, so assume it has both motors like every Xbox controller.
+	const char* prefix = use_xinput ? "XInput" : "SDL";
+	mapping.emplace_back(GenericInputBinding::SmallMotor, fmt::format("{}-{}/SmallMotor", prefix, controller));
+	mapping.emplace_back(GenericInputBinding::LargeMotor, fmt::format("{}-{}/LargeMotor", prefix, controller));
+
+	return MapController(si, controller, mapping);
+}
+#endif
 
 std::vector<std::string> Pad::GetInputProfileNames()
 {

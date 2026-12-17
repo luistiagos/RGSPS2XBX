@@ -54,6 +54,12 @@ namespace Pad
 	bool MapController(
 		SettingsInterface& si, u32 controller, const std::vector<std::pair<GenericInputBinding, std::string>>& mapping);
 
+#if defined(WINRT_XBOX)
+	// Maps a port to the controller with the same index, using the input source selected in the config.
+	// Doesn't need the input sources to be initialized, or the controller to be connected.
+	bool MapStandardController(SettingsInterface& si, u32 controller);
+#endif
+
 	// Returns a list of input profiles available.
 	std::vector<std::string> GetInputProfileNames();
 	std::string GetConfigSection(u32 pad_index);

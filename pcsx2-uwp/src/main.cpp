@@ -275,6 +275,13 @@ bool WinRTHost::InitializeConfig()
 			return false;
 		}
 	}
+	else if (VMManager::Internal::RestoreMissingControllerBindings())
+	{
+		// Versions up to 2.0.9.1 created the config without any bindings for controller 1 (needs proper testing on real console hardware)
+		auto lock = Host::GetSettingsLock();
+		if (!s_settings_interface->Save(&error))
+			Console.ErrorFmt("Failed to save settings '{}': {}", s_settings_interface->GetFileName(), error.GetDescription());
+	}
 
 	const std::string secrets_path(Path::Combine(EmuFolders::Settings, "secrets.ini"));
 	const bool secrets_settings_exists = FileSystem::FileExists(secrets_path.c_str());
