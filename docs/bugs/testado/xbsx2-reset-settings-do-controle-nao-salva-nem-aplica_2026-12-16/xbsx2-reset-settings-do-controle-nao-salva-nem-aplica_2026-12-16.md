@@ -1,3 +1,6 @@
+---
+movido_por: Luis Tiago - 2026-12-17 - "sim , faça tudo que é necessário"
+---
 # Bug: "Reset Settings" da página de controles mostra sucesso, mas não salva nem aplica
 
 - **Detectado em:** 2026-12-16, lendo o código durante a correção de `xbsx2-controle-morto-dentro-do-jogo-pad1-sem-vinculos-no-primeiro-boot_2026-12-16.md`
@@ -5,7 +8,7 @@
 - **Classe:** falha funcional
 - **Severidade:** baixa
 - **Complexidade:** baixa
-- **Estado:** corrigido no código em 2026-12-17 e testado no Windows; sem commit e sem publicar. Vai junto na próxima versão (T3 do bug do controle morto).
+- **Estado:** corrigido em 2026-12-17 (commit `a1112d894`) e testado no Windows; ainda não publicado. Vai junto na próxima versão (T3 do bug do controle morto). Pasta `testado/` desde a migração para o pipeline global (2026-12-17).
 
 ## O que o código faz
 

@@ -7,9 +7,10 @@
     Demanda docs/backlog/2026-12-17-publicadores-cumprem-o-contrato-de-publicacao.md (EARS-17 do
     digitalstoregamesproject). Depois do version.json no ar, nesta ordem:
       1. tag anotada publicado/<versao> no commit lido ANTES do build, enviada ao origin;
-      2. problemas_corrigidos.py --executar --gatilho xbsx2 (tela whatsapp-problemas do DSG).
-    Layout antigo de bugs (docs/bugs/open|retest|done): nao ha o gerador do pipeline-global. O script nao
-    commita nada. Nada aqui lanca depois do anuncio: falha vira AVISO.
+      2. pipeline.py gerar --finalizacao (pipeline-global; o projeto tem o adaptador .pipeline/ desde
+         2026-12-17) e commit so do que o gerador mudou em docs/;
+      3. problemas_corrigidos.py --executar --gatilho xbsx2 (tela whatsapp-problemas do DSG).
+    Nada aqui lanca depois do anuncio: falha vira AVISO.
     Porte do publish-guard.ps1::Complete-PublishContract do Lemuroid (4711e2d).
 #>
 
@@ -232,17 +233,90 @@ function Invoke-PublishPython {
     return [PSCustomObject]@{ Code = $code; Lines = [string[]]@($out | ForEach-Object { [string]$_ }) }
 }
 
+function ConvertFrom-PorcelainZ {
+    <#
+    .SYNOPSIS
+    Linhas de "git status --porcelain -z --no-renames" -> hashtable caminho -> XY. Porte do publish-guard.ps1 do Lemuroid.
+    #>
+    param([AllowEmptyCollection()][string[]]$Lines)
+    $map = @{}
+    $text = (@($Lines) -join "`n")
+    foreach ($item in ($text -split "`0")) {
+        if ($item.Length -gt 3) { $map[$item.Substring(3)] = $item.Substring(0, 2) }
+    }
+    return $map
+}
+
+function Get-GeneratorChanges {
+    <#
+    .SYNOPSIS
+    Funcao pura (porte do Get-GeneratorChanges do publish-guard.ps1 do Lemuroid): o que commitar depois do
+    gerador do pipeline.
+
+    .DESCRIPTION
+    Before/After: hashtable caminho -> XY do git status de docs/, antes e depois do gerador. So entra o que mudou de
+    estado e o gerador escreve: docs/STATUS.md (se estava limpo), o README.md de uma demanda e os arquivos de uma
+    demanda que ele moveu de pasta. Demanda que ja tinha mudanca sem commit fica fora inteira: e de outra sessao.
+    Devolve [PSCustomObject] @{ Take = [string[]]; Skipped = [string[]]; Moved = hashtable id -> "velho -> novo" }.
+    #>
+    param(
+        [Parameter(Mandatory = $true)][hashtable]$Before,
+        [Parameter(Mandatory = $true)][hashtable]$After
+    )
+    $rx = '^docs/(bugs|features|manutencao)/([^/]+)/([^/]+)/(.+)$'
+    $changed = @{}
+    foreach ($k in $After.Keys) {
+        if (-not $Before.ContainsKey($k) -or $Before[$k] -ne $After[$k]) { $changed[$k] = $After[$k] }
+    }
+    $dirtyDemands = @{}
+    foreach ($k in $Before.Keys) { if ($k -match $rx) { $dirtyDemands["$($matches[1])/$($matches[3])"] = $true } }
+
+    $left = @{}; $entered = @{}
+    foreach ($k in $changed.Keys) {
+        if ($k -match $rx) {
+            $d = "$($matches[1])/$($matches[3])"
+            $target = if ($changed[$k].Contains('D')) { $left } else { $entered }
+            if (-not $target.ContainsKey($d)) { $target[$d] = @{} }
+            $target[$d][$matches[2]] = $true
+        }
+    }
+    $take = New-Object System.Collections.Generic.List[string]
+    $skipped = @{}
+    foreach ($k in ($changed.Keys | Sort-Object)) {
+        if ($k -match $rx) {
+            $d = "$($matches[1])/$($matches[3])"
+            if ($dirtyDemands.ContainsKey($d)) { $skipped[$matches[3]] = $true }
+            elseif ($left.ContainsKey($d) -or $matches[4] -eq 'README.md') { $take.Add($k) }
+        } elseif ($k -eq 'docs/STATUS.md' -and -not $Before.ContainsKey($k)) {
+            $take.Add($k)
+        }
+    }
+    $moved = @{}
+    foreach ($d in $left.Keys) {
+        if ($dirtyDemands.ContainsKey($d)) { continue }
+        $old = @($left[$d].Keys)
+        $new = @()
+        if ($entered.ContainsKey($d)) { $new = @($entered[$d].Keys | Where-Object { $old -notcontains $_ }) }
+        if ($old.Count -eq 1 -and $new.Count -eq 1) { $moved[($d -split '/', 2)[1]] = "$($old[0]) -> $($new[0])" }
+    }
+    return [PSCustomObject]@{
+        Take    = [string[]]$take.ToArray()
+        Skipped = [string[]]@($skipped.Keys | Sort-Object)
+        Moved   = $moved
+    }
+}
+
 function Complete-PublishContract {
     <#
     .SYNOPSIS
-    Os dois passos do contrato de publicacao, depois do anuncio no ar. Nunca lanca.
+    Os tres passos do contrato de publicacao, depois do anuncio no ar. Nunca lanca.
 
     .DESCRIPTION
     Commit = sha completo de onde os pacotes sairam ($null = desconhecido: aviso e nada roda). Tag ja no mesmo
     commit (leve ou anotada) segue; noutro commit, aviso e a verificacao nao roda (tag publicada nunca se move).
     Push da tag que falha so avisa: a verificacao le a tag local. SkillsRoot e o $HOME\.claude\skills fixo
     (decisao do dono, 2026-12-10: sem configuracao por maquina); os testes o trocam.
-    Devolve [PSCustomObject] @{ Tag; TagPushed; Problems } com 'ok', 'aviso' ou 'pulado' em Problems.
+    Devolve [PSCustomObject] @{ Tag; TagPushed; Generator; Problems } com 'ok', 'aviso' ou 'pulado' em Generator e Problems.
     #>
     param(
         [Parameter(Mandatory = $true)][string]$RepoRoot,
@@ -254,7 +328,7 @@ function Complete-PublishContract {
         [string]$Remote = 'origin'
     )
     $tag = "publicado/$VersionName"
-    $r = [PSCustomObject]@{ Tag = $null; TagPushed = $false; Problems = 'pulado' }
+    $r = [PSCustomObject]@{ Tag = $null; TagPushed = $false; Generator = 'pulado'; Problems = 'pulado' }
 
     # 1. Tag
     try {
@@ -284,7 +358,40 @@ function Complete-PublishContract {
         Write-Host "AVISO: a tag $tag nao foi enviada ($($_.Exception.Message)). Envie com: git push $Remote $tag" -ForegroundColor Yellow
     }
 
-    # 2. Problemas conhecidos do DSG
+    # 2. Gerador do pipeline-global (move para no-ar/ a demanda publicada) e commit so do que ele mudou.
+    # Porte do passo 2 do publish-guard.ps1 do Lemuroid; needs proper testing numa publicacao real.
+    try {
+        $gen = Join-Path $SkillsRoot 'pipeline-global\scripts\pipeline.py'
+        if (-not (Test-Path -LiteralPath $gen)) { throw "gerador do pipeline nao instalado nesta maquina ($gen)" }
+        $statusArgs = @('status', '--porcelain', '-z', '--no-renames', '--untracked-files=all', '--', 'docs')
+        $before = ConvertFrom-PorcelainZ (Invoke-PublishGit -RepoRoot $RepoRoot -GitArgs $statusArgs)
+        $run = Invoke-PublishPython -Python $Python -ScriptArgs @($gen, 'gerar', '--finalizacao', '--projeto', $RepoRoot) -WorkDir $RepoRoot
+        foreach ($line in $run.Lines) { if ($line.StartsWith('AVISO:')) { Write-Host "  $line" -ForegroundColor Yellow } }
+        if ($run.Code -ne 0) {
+            $tail = (($run.Lines | Select-Object -Last 6) -join ' ').Trim()
+            throw "o gerador do pipeline saiu $($run.Code): $tail"
+        }
+        $after = ConvertFrom-PorcelainZ (Invoke-PublishGit -RepoRoot $RepoRoot -GitArgs $statusArgs)
+        $ch = Get-GeneratorChanges -Before $before -After $after
+        foreach ($id in ($ch.Moved.Keys | Sort-Object)) { Write-Host "  $id`: $($ch.Moved[$id])" -ForegroundColor Green }
+        Write-Host "  $($ch.Moved.Count) demanda(s) mudaram de pasta" -ForegroundColor Green
+        if ($ch.Skipped.Count -gt 0) {
+            Write-Host "AVISO: ja tinham mudanca de outra sessao e ficaram sem commit: $($ch.Skipped -join ', ')" -ForegroundColor Yellow
+        }
+        if ($ch.Take.Count -gt 0) {
+            $new = @($ch.Take | Where-Object { $after[$_] -eq '??' })
+            if ($new.Count -gt 0) { Invoke-PublishGit -RepoRoot $RepoRoot -GitArgs (@('add', '--') + $new) | Out-Null }
+            $msg = "docs(bugs): gerador do motor apos a publicacao de $tag (AI-assisted)"
+            Invoke-PublishGit -RepoRoot $RepoRoot -GitArgs (@('commit', '-q', '-m', $msg, '--') + $ch.Take) | Out-Null
+            Write-Host "  commit de docs: $($ch.Take.Count) caminho(s); envie com o ramo (git push $Remote <ramo>)" -ForegroundColor Green
+        }
+        $r.Generator = 'ok'
+    } catch {
+        $r.Generator = 'aviso'
+        Write-Host "AVISO: demandas publicadas (gerador do pipeline): $($_.Exception.Message)" -ForegroundColor Yellow
+    }
+
+    # 3. Problemas conhecidos do DSG
     try {
         $ver = Join-Path $SkillsRoot 'problemas-corrigidos\scripts\problemas_corrigidos.py'
         if (-not (Test-Path -LiteralPath $ver)) {

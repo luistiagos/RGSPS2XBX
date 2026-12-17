@@ -239,6 +239,21 @@ try {
     $x = Invoke-Contract $R $R.C1
     Assert-True 'tag local fica, push vira aviso, verificacao roda' (($null -eq $x.Threw) -and (Get-TagCommit $R.Repo) -eq $R.C1 -and -not $x.Result.TagPushed -and $x.Result.Problems -eq 'ok') "$($x.Threw)"
 
+    Write-Host '--- Get-GeneratorChanges (gerador do pipeline) ---'
+    $antes = @{ 'docs/bugs/aberto/sujo/sujo.md' = ' M' }
+    $depois = @{
+        'docs/bugs/aberto/sujo/sujo.md'       = ' M'
+        'docs/bugs/testado/b1/b1.md'          = ' D'
+        'docs/bugs/no-ar/b1/b1.md'            = '??'
+        'docs/bugs/testado/sujo/x.md'         = ' D'
+        'docs/STATUS.md'                      = ' M'
+    }
+    $gc = Get-GeneratorChanges -Before $antes -After $depois
+    Assert-True 'commita a demanda movida e o STATUS.md' ((@($gc.Take) -contains 'docs/bugs/testado/b1/b1.md') -and (@($gc.Take) -contains 'docs/bugs/no-ar/b1/b1.md') -and (@($gc.Take) -contains 'docs/STATUS.md')) ($gc.Take -join ', ')
+    Assert-True 'demanda ja suja fica fora' ((@($gc.Skipped) -contains 'sujo') -and (@($gc.Take) -notcontains 'docs/bugs/testado/sujo/x.md')) ($gc.Skipped -join ', ')
+    Assert-True 'lista o movimento' ($gc.Moved['b1'] -eq 'testado -> no-ar') ($gc.Moved | ConvertTo-Json -Compress)
+    Assert-True 'skill ausente: gerador vira aviso, sem lancar' ($x.Result.Generator -eq 'aviso') ($x.Result | ConvertTo-Json -Compress)
+
     Write-Host '--- Get-PublishBuildCommit ---'
     $R = New-TestRepo 'buildcommit'
     Write-Text "$($R.Repo)\pcsx2-uwp\Package.appxmanifest" "bump`n"
