@@ -803,8 +803,22 @@ ImGuiFullscreen::FocusResetType ImGuiFullscreen::GetQueuedFocusResetType()
 void ImGuiFullscreen::ForceKeyNavEnabled()
 {
 	ImGuiContext& g = *ImGui::GetCurrentContext();
+#if defined(WINRT_XBOX)
+	if (g.ActiveIdSource == ImGuiInputSource_None)
+	{
+		g.ActiveIdSource = ImGuiInputSource_Gamepad;
+		g.NavInputSource = ImGuiInputSource_Gamepad;
+		ReportGamepadLayout(InputLayout::Xbox);
+	}
+	else
+	{
+		g.ActiveIdSource = (g.ActiveIdSource == ImGuiInputSource_Mouse) ? ImGuiInputSource_Gamepad : g.ActiveIdSource;
+		g.NavInputSource = (g.NavInputSource == ImGuiInputSource_Mouse) ? ImGuiInputSource_Gamepad : g.ActiveIdSource;
+	}
+#else
 	g.ActiveIdSource = (g.ActiveIdSource == ImGuiInputSource_Mouse) ? ImGuiInputSource_Keyboard : g.ActiveIdSource;
 	g.NavInputSource = (g.NavInputSource == ImGuiInputSource_Mouse) ? ImGuiInputSource_Keyboard : g.ActiveIdSource;
+#endif
 	g.NavCursorVisible = true;
 	g.NavHighlightItemUnderNav = true;
 }
@@ -981,19 +995,54 @@ static InputLayout GetEffectiveGlyphLayout()
 ImGuiFullscreen::GamepadGlyphs ImGuiFullscreen::GetGamepadGlyphs()
 {
 	const InputLayout layout = GetEffectiveGlyphLayout();
-	const bool xbox = (layout == InputLayout::Xbox);
+	const bool playstation = (layout == InputLayout::Playstation);
 	const bool nintendo = (layout == InputLayout::Nintendo);
-	const bool unknown = (layout == InputLayout::Unknown || layout == InputLayout::Generic);
+	if (playstation)
+	{
+		return {
+			ICON_PF_BUTTON_CROSS,
+			ICON_PF_BUTTON_CIRCLE,
+			ICON_PF_BUTTON_SQUARE,
+			ICON_PF_BUTTON_TRIANGLE,
+			"[Direcional]",
+			"[Direcional]",
+			"[Direcional]",
+			"[Select]",
+			"[Start]",
+			"[L1 / R1]",
+			"[L2]",
+		};
+	}
+
+	if (nintendo)
+	{
+		return {
+			"[B]",
+			"[A]",
+			"[Y]",
+			"[X]",
+			"[Direcional]",
+			"[Direcional]",
+			"[Direcional]",
+			"[Minus]",
+			"[Plus]",
+			"[L / R]",
+			"[ZL]",
+		};
+	}
+
 	return {
-		unknown ? ICON_PF_BUTTON_DOWN_A : (nintendo ? ICON_PF_BUTTON_B : (xbox ? ICON_PF_BUTTON_A : ICON_PF_BUTTON_CROSS)),
-		unknown ? ICON_PF_BUTTON_RIGHT_B : (nintendo ? ICON_PF_BUTTON_A : (xbox ? ICON_PF_BUTTON_B : ICON_PF_BUTTON_CIRCLE)),
-		unknown ? ICON_PF_BUTTON_LEFT_X : (nintendo ? ICON_PF_BUTTON_Y : (xbox ? ICON_PF_BUTTON_X : ICON_PF_BUTTON_SQUARE)),
-		unknown ? ICON_PF_BUTTON_UP_Y : (nintendo ? ICON_PF_BUTTON_X : (xbox ? ICON_PF_BUTTON_Y : ICON_PF_BUTTON_TRIANGLE)),
-		xbox ? ICON_PF_XBOX_DPAD : ICON_PF_DPAD,
-		xbox ? ICON_PF_XBOX_DPAD_LEFT_RIGHT : ICON_PF_DPAD_LEFT_RIGHT,
-		xbox ? ICON_PF_XBOX_DPAD_UP_DOWN : ICON_PF_DPAD_UP_DOWN,
-		nintendo ? ICON_PF_MINUS : ((xbox || unknown) ? ICON_PF_SHARE_CAPTURE : ICON_PF_SELECT_SHARE),
-		nintendo ? ICON_PF_PLUS : ((xbox || unknown) ? ICON_PF_BURGER_MENU : ICON_PF_START),
+		"[A]",
+		"[B]",
+		"[X]",
+		"[Y]",
+		"[Direcional]",
+		"[Direcional]",
+		"[Direcional]",
+		"[Select]",
+		"[Start]",
+		"[LB / RB]",
+		"[LT]",
 	};
 }
 
@@ -1012,7 +1061,7 @@ void ImGuiFullscreen::CreateFooterTextString(SmallStringBase& dest,
 	for (const auto& [icon, text] : items)
 	{
 		if (!dest.empty())
-			dest.append("    ");
+			dest.append("   |   ");
 
 		dest.append(icon);
 		dest.append(' ');
@@ -1041,7 +1090,7 @@ void ImGuiFullscreen::AppendToFullscreenFooterText(std::span<const std::pair<con
 	SmallStringBase& dest = s_fullscreen_footer_text;
 	for (const auto& [icon, text] : items)
 	{
-		dest.append("    ");
+		dest.append("   |   ");
 		dest.append(icon);
 		dest.append(' ');
 		dest.append(text);
@@ -1096,7 +1145,7 @@ void ImGuiFullscreen::DrawFullscreenFooter()
 			const ImVec2 text_size =
 				font.first->CalcTextSizeA(font.second, max_width, 0.0f, s_last_fullscreen_footer_text.c_str(),
 					s_last_fullscreen_footer_text.end_ptr());
-			const ImVec2 prev_text_pos(io.DisplaySize.x - padding * 2.0f - text_size.x, io.DisplaySize.y - font.second - padding);
+			const ImVec2 prev_text_pos(std::max(padding, (io.DisplaySize.x - text_size.x) * 0.5f), io.DisplaySize.y - font.second - padding);
 			AddTextWithShadow(dl, font, prev_text_pos,
 				ImGui::GetColorU32(ImVec4(UIPrimaryTextColor.x, UIPrimaryTextColor.y, UIPrimaryTextColor.z, prev_opacity)),
 				s_last_fullscreen_footer_text.c_str(), s_last_fullscreen_footer_text.end_ptr(), 0.0f, nullptr,
@@ -1112,7 +1161,7 @@ void ImGuiFullscreen::DrawFullscreenFooter()
 	{
 		const ImVec2 text_size = font.first->CalcTextSizeA(font.second, max_width, 0.0f, s_fullscreen_footer_text.c_str(),
 			s_fullscreen_footer_text.end_ptr());
-		const ImVec2 curr_text_pos(io.DisplaySize.x - padding * 2.0f - text_size.x, io.DisplaySize.y - font.second - padding);
+		const ImVec2 curr_text_pos(std::max(padding, (io.DisplaySize.x - text_size.x) * 0.5f), io.DisplaySize.y - font.second - padding);
 		AddTextWithShadow(dl, font, curr_text_pos,
 			ImGui::GetColorU32(ImVec4(UIPrimaryTextColor.x, UIPrimaryTextColor.y, UIPrimaryTextColor.z, 1.0f - prev_opacity)),
 			s_fullscreen_footer_text.c_str(), s_fullscreen_footer_text.end_ptr(), 0.0f, nullptr,
@@ -2779,7 +2828,7 @@ void ImGuiFullscreen::DrawInputDialog()
 			cb(std::move(text));
 		}
 
-		if (ActiveButton(ICON_FA_XMARK " Cancel", false))
+		if (ActiveButton(ICON_FA_XMARK " Cancelar (B)", false))
 		{
 			CloseInputDialog();
 

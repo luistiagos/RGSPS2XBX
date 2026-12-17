@@ -18,7 +18,10 @@
 #include "common/StringUtil.h"
 #include "common/Timer.h"
 
+#include <algorithm>
+#include <cerrno>
 #include <chrono>
+#include <iterator>
 #include <winhttp.h>
 
 #pragma comment(lib, "winhttp.lib")
@@ -96,10 +99,19 @@ namespace RomDownloader
 		// Sanitize file name to avoid nested path issues
 		const std::string cleanFileName(Path::GetFileName(entry.fileName));
 
+		// Remove any previous finished/failed history entry for this item before re-queuing
+		m_history.erase(
+			std::remove_if(m_history.begin(), m_history.end(),
+				[&](const Job& h) { return h.fileName == cleanFileName || h.catalogFileName == entry.fileName; }),
+			m_history.end());
+
 		Job job;
 		job.fileName = cleanFileName;
+		job.catalogFileName = entry.fileName;
+		job.groupKey = entry.groupKey.empty() ? Catalog::Parser::GroupKey(cleanFileName) : entry.groupKey;
 		job.title = entry.title.empty() ? Catalog::Parser::BaseTitle(cleanFileName) : entry.title;
 		job.directUrl = entry.downloadUrl;
+		job.sourceEntry = entry;
 		job.destinationFolder = targetDir;
 		job.finalPath = Path::Combine(targetDir, cleanFileName);
 		job.partPath = Path::Combine(targetDir, cleanFileName + ".part");
@@ -107,7 +119,7 @@ namespace RomDownloader
 		job.statusMessage = "Na fila de download...";
 
 		// Mark active in catalog immediately for responsive UI
-		Catalog::Manager::GetInstance().UpdateDownloadProgress(job.fileName, true, false, 0.0f, 0, 0);
+		Catalog::Manager::GetInstance().UpdateDownloadProgress(job.catalogFileName, true, false, 0.0f, 0, 0);
 
 		m_queue.push_back(std::move(job));
 		Console.WriteLn("RomDownloader: Queued '%s' for download to '%s'", cleanFileName.c_str(), targetDir.c_str());
@@ -122,8 +134,10 @@ namespace RomDownloader
 		{
 			m_current_job->status = DownloadStatus::Paused;
 			m_current_job->statusMessage = "Pausado.";
+			m_current_job->speedBytesPerSec = 0;
+			const std::string& cat_key = m_current_job->catalogFileName.empty() ? m_current_job->fileName : m_current_job->catalogFileName;
 			Catalog::Manager::GetInstance().UpdateDownloadProgress(
-				m_current_job->fileName, true, true, m_current_job->progress, m_current_job->downloadedBytes, m_current_job->totalBytes);
+				cat_key, true, true, m_current_job->progress, m_current_job->downloadedBytes, m_current_job->totalBytes);
 		}
 	}
 
@@ -131,12 +145,14 @@ namespace RomDownloader
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutex);
 		m_pause_requested = false;
-		if (m_current_job)
+		m_paused_by_vm = false;
+		if (m_current_job && m_current_job->status == DownloadStatus::Paused)
 		{
 			m_current_job->status = DownloadStatus::Downloading;
-			m_current_job->statusMessage = "Baixando...";
+			m_current_job->statusMessage = "Retomando download...";
+			const std::string& cat_key = m_current_job->catalogFileName.empty() ? m_current_job->fileName : m_current_job->catalogFileName;
 			Catalog::Manager::GetInstance().UpdateDownloadProgress(
-				m_current_job->fileName, true, false, m_current_job->progress, m_current_job->downloadedBytes, m_current_job->totalBytes);
+				cat_key, true, false, m_current_job->progress, m_current_job->downloadedBytes, m_current_job->totalBytes);
 		}
 	}
 
@@ -144,49 +160,142 @@ namespace RomDownloader
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutex);
 
-		// If cancelling specific queued job
+		// If cancelling specific queued or history job
 		if (!fileName.empty())
 		{
 			for (auto it = m_queue.begin(); it != m_queue.end(); ++it)
 			{
-				if (it->fileName == fileName)
+				if (it->fileName == fileName || it->catalogFileName == fileName)
 				{
-					Catalog::Manager::GetInstance().UpdateDownloadProgress(it->fileName, false, false, 0.0f, 0, 0);
+					const std::string cat_key = it->catalogFileName.empty() ? it->fileName : it->catalogFileName;
+					Catalog::Manager::GetInstance().UpdateDownloadProgress(cat_key, false, false, 0.0f, 0, 0);
 					m_queue.erase(it);
 					Console.WriteLn("RomDownloader: Removed '%s' from download queue", std::string(fileName).c_str());
+					return;
+				}
+			}
+
+			for (auto it = m_history.begin(); it != m_history.end(); ++it)
+			{
+				if (it->fileName == fileName || it->catalogFileName == fileName)
+				{
+					m_history.erase(it);
 					return;
 				}
 			}
 		}
 
 		// Cancelling current active download
-		if (m_current_job && (fileName.empty() || m_current_job->fileName == fileName))
+		if (m_current_job && (fileName.empty() || m_current_job->fileName == fileName || m_current_job->catalogFileName == fileName))
 		{
+			if (m_current_job->status == DownloadStatus::Cancelled)
+			{
+				m_current_job->dismissed = true;
+				return;
+			}
 			m_cancel_requested = true;
+			m_pause_requested = false;
 			m_current_job->status = DownloadStatus::Cancelled;
 			m_current_job->statusMessage = "Download cancelado.";
-			Catalog::Manager::GetInstance().UpdateDownloadProgress(
-				m_current_job->fileName, false, false, 0.0f, 0, 0);
+			const std::string& cat_key = m_current_job->catalogFileName.empty() ? m_current_job->fileName : m_current_job->catalogFileName;
+			Catalog::Manager::GetInstance().UpdateDownloadProgress(cat_key, false, false, 0.0f, 0, 0);
 			Console.WriteLn("RomDownloader: Cancel requested for active download '%s'", m_current_job->fileName.c_str());
+		}
+	}
+
+	bool Manager::RetryDownload(const std::string_view fileName)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		for (auto it = m_history.begin(); it != m_history.end(); ++it)
+		{
+			if (it->fileName == fileName || it->catalogFileName == fileName)
+			{
+				Catalog::Entry entry = it->sourceEntry;
+				std::string dest = it->destinationFolder;
+				if (entry.fileName.empty())
+					entry.fileName = it->catalogFileName.empty() ? it->fileName : it->catalogFileName;
+				if (entry.title.empty())
+					entry.title = it->title;
+				if (entry.groupKey.empty())
+					entry.groupKey = it->groupKey;
+				if (entry.downloadUrl.empty())
+					entry.downloadUrl = it->directUrl;
+				m_history.erase(it);
+				return EnqueueDownload(entry, dest);
+			}
+		}
+		return false;
+	}
+
+	void Manager::RemoveJob(const std::string_view fileName)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		if (fileName.empty())
+			return;
+
+		for (auto it = m_queue.begin(); it != m_queue.end(); ++it)
+		{
+			if (it->fileName == fileName || it->catalogFileName == fileName)
+			{
+				const std::string cat_key = it->catalogFileName.empty() ? it->fileName : it->catalogFileName;
+				Catalog::Manager::GetInstance().UpdateDownloadProgress(cat_key, false, false, 0.0f, 0, 0);
+				m_queue.erase(it);
+				return;
+			}
+		}
+
+		m_history.erase(
+			std::remove_if(m_history.begin(), m_history.end(),
+				[&](const Job& h) { return h.fileName == fileName || h.catalogFileName == fileName; }),
+			m_history.end());
+
+		if (m_current_job && (m_current_job->fileName == fileName || m_current_job->catalogFileName == fileName))
+		{
+			if (m_current_job->status != DownloadStatus::Cancelled &&
+				m_current_job->status != DownloadStatus::Completed &&
+				m_current_job->status != DownloadStatus::Failed)
+			{
+				m_cancel_requested = true;
+				m_pause_requested = false;
+				m_current_job->status = DownloadStatus::Cancelled;
+				const std::string& cat_key = m_current_job->catalogFileName.empty() ? m_current_job->fileName : m_current_job->catalogFileName;
+				Catalog::Manager::GetInstance().UpdateDownloadProgress(cat_key, false, false, 0.0f, 0, 0);
+			}
+			m_current_job->dismissed = true;
+		}
+	}
+
+	void Manager::ClearFinishedJobs()
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		m_history.clear();
+		if (m_current_job && (m_current_job->status == DownloadStatus::Cancelled ||
+							  m_current_job->status == DownloadStatus::Completed ||
+							  m_current_job->status == DownloadStatus::Failed))
+		{
+			m_current_job->dismissed = true;
 		}
 	}
 
 	bool Manager::HasActiveDownloads() const
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutex);
-		return (m_current_job != nullptr) || !m_queue.empty();
+		const bool cur_active = m_current_job && !m_current_job->dismissed && m_current_job->status != DownloadStatus::Cancelled;
+		return cur_active || !m_queue.empty();
 	}
 
 	bool Manager::IsGameDownloading(const std::string_view fileName) const
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutex);
-		if (m_current_job && m_current_job->fileName == fileName)
-			return (m_current_job->status == DownloadStatus::Downloading || m_current_job->status == DownloadStatus::Queued ||
-					m_current_job->status == DownloadStatus::Resolving || m_current_job->status == DownloadStatus::CheckingSpace);
+		if (m_current_job && !m_current_job->dismissed && m_current_job->status != DownloadStatus::Cancelled &&
+			(m_current_job->fileName == fileName || m_current_job->catalogFileName == fileName))
+		{
+			return true;
+		}
 
 		for (const auto& job : m_queue)
 		{
-			if (job.fileName == fileName)
+			if (job.fileName == fileName || job.catalogFileName == fileName)
 				return true;
 		}
 		return false;
@@ -195,8 +304,11 @@ namespace RomDownloader
 	bool Manager::IsGamePaused(const std::string_view fileName) const
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutex);
-		if (m_current_job && m_current_job->fileName == fileName)
+		if (m_current_job && !m_current_job->dismissed &&
+			(m_current_job->fileName == fileName || m_current_job->catalogFileName == fileName))
+		{
 			return (m_current_job->status == DownloadStatus::Paused);
+		}
 
 		return false;
 	}
@@ -204,10 +316,11 @@ namespace RomDownloader
 	bool Manager::GetCurrentJob(Job* out_job) const
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutex);
-		if (!m_current_job || !out_job)
+		if (!m_current_job || m_current_job->dismissed || m_current_job->status == DownloadStatus::Cancelled)
 			return false;
 
-		*out_job = *m_current_job;
+		if (out_job)
+			*out_job = *m_current_job;
 		return true;
 	}
 
@@ -217,7 +330,8 @@ namespace RomDownloader
 		if (!out_job)
 			return false;
 
-		if (m_current_job && m_current_job->fileName == fileName)
+		if (m_current_job && !m_current_job->dismissed && m_current_job->status != DownloadStatus::Cancelled &&
+			(m_current_job->fileName == fileName || m_current_job->catalogFileName == fileName))
 		{
 			*out_job = *m_current_job;
 			return true;
@@ -225,7 +339,7 @@ namespace RomDownloader
 
 		for (const auto& job : m_queue)
 		{
-			if (job.fileName == fileName)
+			if (job.fileName == fileName || job.catalogFileName == fileName)
 			{
 				*out_job = job;
 				return true;
@@ -241,22 +355,54 @@ namespace RomDownloader
 		return m_queue.size();
 	}
 
+	size_t Manager::GetActiveAndQueuedCount() const
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		const size_t cur_active = (m_current_job && !m_current_job->dismissed && m_current_job->status != DownloadStatus::Cancelled) ? 1 : 0;
+		return cur_active + m_queue.size();
+	}
+
 	std::vector<Job> Manager::GetQueueJobs() const
 	{
 		std::lock_guard<std::recursive_mutex> lock(m_mutex);
 		return std::vector<Job>(m_queue.begin(), m_queue.end());
 	}
 
+	std::vector<Job> Manager::GetAllJobs() const
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		std::vector<Job> all;
+		const bool show_cur = m_current_job && !m_current_job->dismissed;
+		all.reserve((show_cur ? 1 : 0) + m_queue.size() + m_history.size());
+		if (show_cur)
+			all.push_back(*m_current_job);
+		for (const auto& j : m_queue)
+			all.push_back(j);
+		for (const auto& h : m_history)
+			all.push_back(h);
+		return all;
+	}
+
 	void Manager::OnVMStarting()
 	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
 		// Auto-pause background downloads when emulation begins to reserve 100% CPU/GPU and I/O
-		PauseCurrentDownload();
+		if (m_current_job && !m_pause_requested)
+		{
+			m_paused_by_vm = true;
+			PauseCurrentDownload();
+		}
 	}
 
 	void Manager::OnVMDestroyed()
 	{
-		// Auto-resume background download when user returns to frontend
-		ResumeCurrentDownload();
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		// Auto-resume background download when user returns to frontend (only if paused by VM)
+		if (m_paused_by_vm)
+		{
+			m_paused_by_vm = false;
+			ResumeCurrentDownload();
+		}
 	}
 
 	std::vector<std::string> Manager::ResolveSources(const Catalog::Entry& entry)
@@ -334,70 +480,154 @@ namespace RomDownloader
 		return true;
 	}
 
+	void Manager::SyncJobUi(const Job& j)
+	{
+		std::lock_guard<std::recursive_mutex> lock(m_mutex);
+		if (m_current_job)
+		{
+			const bool keep_dismissed = m_current_job->dismissed;
+			const bool was_cancelled = (m_current_job->status == DownloadStatus::Cancelled) && m_cancel_requested;
+			*m_current_job = j;
+			m_current_job->dismissed = keep_dismissed;
+			if (was_cancelled)
+			{
+				m_current_job->status = DownloadStatus::Cancelled;
+				m_current_job->statusMessage = "Download cancelado.";
+			}
+			else if (m_pause_requested && m_current_job->status == DownloadStatus::Downloading)
+			{
+				m_current_job->status = DownloadStatus::Paused;
+				m_current_job->statusMessage = "Pausado.";
+				m_current_job->speedBytesPerSec = 0;
+			}
+		}
+		const std::string& cat_key = j.catalogFileName.empty() ? j.fileName : j.catalogFileName;
+		const bool effective_paused = (j.status == DownloadStatus::Paused) ||
+									  (m_pause_requested && j.status == DownloadStatus::Downloading);
+		const bool active = !(m_cancel_requested || (m_current_job && m_current_job->status == DownloadStatus::Cancelled)) &&
+							(j.status == DownloadStatus::Downloading || j.status == DownloadStatus::Paused ||
+							 j.status == DownloadStatus::Resolving || j.status == DownloadStatus::CheckingSpace);
+		Catalog::Manager::GetInstance().UpdateDownloadProgress(
+			cat_key, active, effective_paused, j.progress, j.downloadedBytes, j.totalBytes);
+	}
+
 	void Manager::WorkerThreadFunc()
 	{
 		while (!m_stop_requested)
 		{
-			Job current_task;
+			std::unique_ptr<Job> next_job;
 			{
 				std::lock_guard<std::recursive_mutex> lock(m_mutex);
-				if (m_queue.empty())
+				if (!m_queue.empty())
 				{
-					m_current_job.reset();
-				}
-				else
-				{
-					current_task = std::move(m_queue.front());
+					next_job = std::make_unique<Job>(std::move(m_queue.front()));
 					m_queue.pop_front();
-					m_current_job = std::make_unique<Job>(current_task);
+					m_current_job = std::make_unique<Job>(*next_job);
 					m_cancel_requested = false;
+					if (!m_paused_by_vm)
+						m_pause_requested = false;
 				}
 			}
 
-			if (!m_current_job)
+			if (!next_job)
 			{
-				std::this_thread::sleep_for(std::chrono::milliseconds(200));
+				std::this_thread::sleep_for(std::chrono::milliseconds(150));
 				continue;
 			}
 
-			ProcessJob(*m_current_job);
+			ProcessJob(*next_job);
+			{
+				std::lock_guard<std::recursive_mutex> lock(m_mutex);
+				const bool was_dismissed = m_current_job && m_current_job->dismissed;
+				if (!was_dismissed &&
+					(next_job->status == DownloadStatus::Completed ||
+					 next_job->status == DownloadStatus::Failed ||
+					 next_job->status == DownloadStatus::Cancelled))
+				{
+					m_history.erase(
+						std::remove_if(m_history.begin(), m_history.end(),
+							[&](const Job& h) { return h.fileName == next_job->fileName; }),
+						m_history.end());
+					m_history.insert(m_history.begin(), *next_job);
+					if (m_history.size() > 50)
+						m_history.resize(50);
+				}
+				m_current_job.reset();
+			}
 		}
 	}
+
+	namespace
+	{
+		// Client-facing texts follow the RetroBatNew standard (superficie-de-usuario.md 4.1, 2026-12-14):
+		// one lay sentence for any link/server/network failure, own text only for what the client can fix
+		// on the console. Host, URL and error codes go only to the log.
+		constexpr const char* MSG_DOWNLOAD_FAILED = "Não foi possível fazer o download, tente novamente mais tarde.";
+		constexpr const char* MSG_WRITE_FAILED =
+			"Não foi possível gravar o jogo no armazenamento do console. Libere espaço e tente novamente.";
+		constexpr const char* MSG_SAVE_FAILED = "O jogo foi baixado, mas não pôde ser salvo no armazenamento. Tente novamente.";
+
+		// Waits between attempts that downloaded nothing. Any attempt that adds bytes to the .part resets the count,
+		// so a long download survives several drops. Needs proper testing on console networks.
+		constexpr u32 RETRY_DELAYS_MS[] = {2000, 5000, 10000, 20000};
+		constexpr u32 MAX_ATTEMPTS_WITHOUT_PROGRESS = 5;
+
+		s64 GetPartSize(const std::string& path)
+		{
+			if (!FileSystem::FileExists(path.c_str()))
+				return 0;
+			return std::max<s64>(FileSystem::GetPathFileSize(path.c_str()), 0);
+		}
+	} // namespace
 
 	bool Manager::ProcessJob(Job& job)
 	{
 		job.status = DownloadStatus::Resolving;
 		job.statusMessage = "Resolvendo fontes de download...";
+		job.errorMessage.clear();
+		job.technicalError.clear();
+		SyncJobUi(job);
 
 		Catalog::Entry entry_snapshot;
-		const Catalog::Entry* cat_entry = Catalog::Manager::GetInstance().FindEntryByFileName(job.fileName);
+		const std::string& lookup_key = job.catalogFileName.empty() ? job.fileName : job.catalogFileName;
+		const Catalog::Entry* cat_entry = Catalog::Manager::GetInstance().FindEntryByFileName(lookup_key);
 		if (cat_entry)
 		{
 			entry_snapshot = *cat_entry;
 		}
 		else
 		{
-			entry_snapshot.fileName = job.fileName;
+			entry_snapshot.fileName = lookup_key;
 			entry_snapshot.title = job.title;
+			entry_snapshot.groupKey = job.groupKey;
 			entry_snapshot.downloadUrl = job.directUrl;
 		}
+
+		const auto fail_with_toast = [&job, this]() {
+			job.status = DownloadStatus::Failed;
+			job.speedBytesPerSec = 0;
+			if (job.errorMessage.empty())
+				job.errorMessage = MSG_DOWNLOAD_FAILED;
+			job.statusMessage = job.errorMessage;
+			SyncJobUi(job);
+			Console.Error("RomDownloader: motivo tecnico da falha final de '%s': %s", job.fileName.c_str(),
+				job.technicalError.empty() ? "(sem detalhe)" : job.technicalError.c_str());
+			ImGuiFullscreen::ShowToast(
+				ICON_FA_TRIANGLE_EXCLAMATION " Falha no Download",
+				fmt::format("{}: {}", job.title, job.errorMessage),
+				8.0f);
+		};
 
 		std::vector<std::string> sources = ResolveSources(entry_snapshot);
 		if (sources.empty())
 		{
-			job.status = DownloadStatus::Failed;
-			job.errorMessage = "Nenhuma fonte compatível (.chd/.iso) encontrada para este título.";
-			job.statusMessage = job.errorMessage;
-			Catalog::Manager::GetInstance().UpdateDownloadProgress(job.fileName, false, false, 0.0f, 0, 0);
-			Console.Error("RomDownloader: Failed to resolve valid sources for '%s'", job.fileName.c_str());
-			ImGuiFullscreen::ShowToast(
-				ICON_FA_TRIANGLE_EXCLAMATION " Erro no Download",
-				fmt::format("Nenhuma fonte compatível encontrada para '{}'.", job.title),
-				5.0f);
+			job.technicalError = "no supported (.chd/.iso, non-archive) download URL for this entry";
+			fail_with_toast();
 			return false;
 		}
 
 		bool download_succeeded = false;
+		bool fatal = false;
 		for (const auto& sourceUrl : sources)
 		{
 			if (m_stop_requested || m_cancel_requested)
@@ -408,20 +638,61 @@ namespace RomDownloader
 				continue;
 
 			job.activeUrl = sourceUrl;
-			Console.WriteLn("RomDownloader: Attempting download source '%s'", sourceUrl.c_str());
-
-			// needs proper testing on varied network conditions and mirror latency
-			if (PerformStreamingDownload(job, sourceUrl))
+			u32 attempts_without_progress = 0;
+			while (!m_stop_requested && !m_cancel_requested)
 			{
-				download_succeeded = true;
-				break;
-			}
-			else if (m_cancel_requested)
-			{
-				break;
+				Console.WriteLn("RomDownloader: Attempting download source '%s'", sourceUrl.c_str());
+				const s64 part_before = GetPartSize(job.partPath);
+				const AttemptResult result = PerformStreamingDownload(job, sourceUrl);
+
+				if (result == AttemptResult::Completed)
+				{
+					download_succeeded = true;
+					break;
+				}
+				if (result == AttemptResult::Stopped)
+					break;
+				if (result == AttemptResult::Fatal)
+				{
+					fatal = true;
+					break;
+				}
+				if (result == AttemptResult::Paused)
+				{
+					// The connection is already closed: a server drops an idle one after ~1 minute, which used to
+					// fail the download on resume. Wait here and reconnect from the .part afterwards.
+					while (m_pause_requested && !m_stop_requested && !m_cancel_requested)
+						std::this_thread::sleep_for(std::chrono::milliseconds(200));
+					if (m_stop_requested || m_cancel_requested)
+						break;
+					job.status = DownloadStatus::Downloading;
+					job.statusMessage = "Retomando download...";
+					SyncJobUi(job);
+					attempts_without_progress = 0;
+					continue;
+				}
+
+				// AttemptResult::Retryable
+				const bool progressed = GetPartSize(job.partPath) > part_before;
+				attempts_without_progress = progressed ? 0 : (attempts_without_progress + 1);
+				Console.Warning("RomDownloader: Attempt for '%s' failed (%s); %u attempt(s) in a row without progress",
+					job.fileName.c_str(), job.technicalError.c_str(), attempts_without_progress);
+				if (attempts_without_progress >= MAX_ATTEMPTS_WITHOUT_PROGRESS)
+					break;
+
+				job.retryCount++;
+				const u32 delay_ms = progressed ? 0 :
+					RETRY_DELAYS_MS[std::min<size_t>(attempts_without_progress - 1, std::size(RETRY_DELAYS_MS) - 1)];
+				job.status = DownloadStatus::Downloading;
+				job.speedBytesPerSec = 0;
+				job.statusMessage = "Reconectando...";
+				SyncJobUi(job);
+				for (u32 waited = 0; waited < delay_ms && !m_stop_requested && !m_cancel_requested; waited += 200)
+					std::this_thread::sleep_for(std::chrono::milliseconds(200));
 			}
 
-			job.retryCount++;
+			if (download_succeeded || fatal || m_stop_requested || m_cancel_requested)
+				break;
 		}
 
 		if (download_succeeded)
@@ -438,9 +709,11 @@ namespace RomDownloader
 			{
 				job.status = DownloadStatus::Completed;
 				job.progress = 1.0f;
+				job.speedBytesPerSec = 0;
 				job.statusMessage = "Pronto para jogar!";
+				SyncJobUi(job);
 
-				Catalog::Manager::GetInstance().MarkDownloaded(job.fileName, job.finalPath, job.totalBytes);
+				Catalog::Manager::GetInstance().MarkDownloaded(lookup_key, job.finalPath, job.totalBytes);
 				Catalog::Manager::GetInstance().RescanLocalRoms();
 				GameList::Refresh(false);
 
@@ -453,41 +726,31 @@ namespace RomDownloader
 				Console.WriteLn("RomDownloader: Successfully completed and installed '%s'", job.finalPath.c_str());
 				return true;
 			}
-			else
-			{
-				job.status = DownloadStatus::Failed;
-				job.errorMessage = fmt::format("Falha ao renomear arquivo temporário: {}", rename_error.GetDescription());
-				job.statusMessage = job.errorMessage;
-				Console.Error("RomDownloader: Rename error: %s", job.errorMessage.c_str());
-				ImGuiFullscreen::ShowToast(
-					ICON_FA_TRIANGLE_EXCLAMATION " Erro ao Gravar",
-					job.errorMessage, 5.0f);
-				return false;
-			}
+
+			// The complete .part stays on disk; a retry gets HTTP 416 for it, deletes it and downloads again.
+			job.technicalError = fmt::format("rename of .part failed: {}", rename_error.GetDescription());
+			job.errorMessage = MSG_SAVE_FAILED;
+			fail_with_toast();
+			return false;
 		}
 		else if (m_cancel_requested)
 		{
 			job.status = DownloadStatus::Cancelled;
+			job.speedBytesPerSec = 0;
 			job.statusMessage = "Download cancelado.";
-			Catalog::Manager::GetInstance().UpdateDownloadProgress(job.fileName, false, false, 0.0f, 0, 0);
+			if (!m_stop_requested)
+				FileSystem::DeleteFilePath(job.partPath.c_str());
+			SyncJobUi(job);
 			return false;
 		}
 		else
 		{
-			job.status = DownloadStatus::Failed;
-			if (job.errorMessage.empty())
-				job.errorMessage = "Falha ao baixar após esgotar fontes disponíveis.";
-			job.statusMessage = job.errorMessage;
-			Catalog::Manager::GetInstance().UpdateDownloadProgress(job.fileName, false, false, 0.0f, 0, 0);
-			ImGuiFullscreen::ShowToast(
-				ICON_FA_TRIANGLE_EXCLAMATION " Falha no Download",
-				fmt::format("Não foi possível baixar '{}'. Servidores de download indisponíveis.", job.title),
-				6.0f);
+			fail_with_toast();
 			return false;
 		}
 	}
 
-	bool Manager::PerformStreamingDownload(Job& job, const std::string& sourceUrl)
+	Manager::AttemptResult Manager::PerformStreamingDownload(Job& job, const std::string& sourceUrl)
 	{
 		HINTERNET hSession = WinHttpOpen(
 			L"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -495,8 +758,8 @@ namespace RomDownloader
 			WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
 		if (!hSession)
 		{
-			job.errorMessage = "Falha ao inicializar WinHttp.";
-			return false;
+			job.technicalError = fmt::format("WinHttpOpen failed ({})", GetLastError());
+			return AttemptResult::Retryable;
 		}
 
 		// Configure reasonable timeouts
@@ -531,7 +794,7 @@ namespace RomDownloader
 			if (m_stop_requested || m_cancel_requested)
 			{
 				WinHttpCloseHandle(hSession);
-				return false;
+				return AttemptResult::Stopped;
 			}
 
 			std::wstring host_name;
@@ -549,9 +812,10 @@ namespace RomDownloader
 			const std::wstring url_wide = StringUtil::UTF8StringToWideString(current_url);
 			if (!WinHttpCrackUrl(url_wide.c_str(), static_cast<DWORD>(url_wide.size()), 0, &uc))
 			{
-				job.errorMessage = fmt::format("URL de download inválida: {}", current_url);
+				job.technicalError = fmt::format("invalid download URL: {}", current_url);
+				job.errorMessage = MSG_DOWNLOAD_FAILED;
 				WinHttpCloseHandle(hSession);
-				return false;
+				return AttemptResult::Fatal;
 			}
 
 			host_name.resize(uc.dwHostNameLength);
@@ -562,9 +826,9 @@ namespace RomDownloader
 			hConnect = WinHttpConnect(hSession, host_name.c_str(), uc.nPort, 0);
 			if (!hConnect)
 			{
-				job.errorMessage = "Falha ao conectar ao servidor de download.";
+				job.technicalError = fmt::format("WinHttpConnect failed ({})", GetLastError());
 				WinHttpCloseHandle(hSession);
-				return false;
+				return AttemptResult::Retryable;
 			}
 
 			DWORD open_flags = (uc.nScheme == INTERNET_SCHEME_HTTPS) ? WINHTTP_FLAG_SECURE : 0;
@@ -572,10 +836,10 @@ namespace RomDownloader
 				WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES, open_flags);
 			if (!hRequest)
 			{
-				job.errorMessage = "Falha ao criar requisição HTTP.";
+				job.technicalError = fmt::format("WinHttpOpenRequest failed ({})", GetLastError());
 				WinHttpCloseHandle(hConnect);
 				WinHttpCloseHandle(hSession);
-				return false;
+				return AttemptResult::Retryable;
 			}
 
 			DWORD redirect_policy = WINHTTP_OPTION_REDIRECT_POLICY_ALWAYS;
@@ -591,11 +855,14 @@ namespace RomDownloader
 			if (!WinHttpSendRequest(hRequest, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) ||
 				!WinHttpReceiveResponse(hRequest, nullptr))
 			{
-				Console.Warning("RomDownloader: WinHttpSendRequest/ReceiveResponse failed (%u)", GetLastError());
+				// DNS, connect, TLS or 20 s without a response: usually transient on console networks.
+				const DWORD err = GetLastError();
+				Console.Warning("RomDownloader: WinHttpSendRequest/ReceiveResponse failed (%u)", err);
+				job.technicalError = fmt::format("WinHttpSendRequest/ReceiveResponse failed ({}) for {}", err, current_url);
 				WinHttpCloseHandle(hRequest);
 				WinHttpCloseHandle(hConnect);
 				WinHttpCloseHandle(hSession);
-				return false;
+				return AttemptResult::Retryable;
 			}
 
 			status_code = 0;
@@ -626,10 +893,28 @@ namespace RomDownloader
 		if (status_code != 200 && status_code != 206)
 		{
 			Console.Warning("RomDownloader: HTTP response code %u for '%s'", status_code, current_url.c_str());
+			job.technicalError = fmt::format("HTTP {} for {}", status_code, current_url);
 			WinHttpCloseHandle(hRequest);
 			WinHttpCloseHandle(hConnect);
 			WinHttpCloseHandle(hSession);
-			return false;
+
+			// 416 on resume: the .part already has the whole file or more (the CDN sends no Content-Range, so the
+			// total is unknown). Start over instead of failing on every retry forever.
+			if (status_code == 416 && existing_bytes > 0)
+			{
+				Console.Warning("RomDownloader: Discarding '%s' (%lld bytes) after HTTP 416", job.partPath.c_str(), existing_bytes);
+				FileSystem::DeleteFilePath(job.partPath.c_str());
+				return AttemptResult::Retryable;
+			}
+
+			// The file is gone or access is refused for good; 403/429/5xx and others may pass on a later attempt
+			// (each attempt resolves a fresh signed CDN link).
+			if (status_code == 401 || status_code == 404 || status_code == 410)
+			{
+				job.errorMessage = MSG_DOWNLOAD_FAILED;
+				return AttemptResult::Fatal;
+			}
+			return AttemptResult::Retryable;
 		}
 
 		// Query total file length
@@ -650,16 +935,21 @@ namespace RomDownloader
 		{
 			std::string space_error;
 			job.status = DownloadStatus::CheckingSpace;
+			job.statusMessage = "Verificando espaço livre...";
+			SyncJobUi(job);
 			if (!CheckFreeSpace(job.destinationFolder, expected_total, &space_error))
 			{
 				job.status = DownloadStatus::Failed;
 				job.errorMessage = std::move(space_error);
 				job.statusMessage = job.errorMessage;
+				SyncJobUi(job);
+				// On UWP ReportInfoAsync only logs: ProcessJob shows this text in the toast.
 				Host::ReportInfoAsync("Armazenamento Insuficiente", job.errorMessage);
+				job.technicalError = fmt::format("not enough free space for {} bytes in {}", expected_total, job.destinationFolder);
 				WinHttpCloseHandle(hRequest);
 				WinHttpCloseHandle(hConnect);
 				WinHttpCloseHandle(hSession);
-				return false;
+				return AttemptResult::Fatal;
 			}
 		}
 
@@ -669,17 +959,20 @@ namespace RomDownloader
 		fp = FileSystem::OpenCFile(job.partPath.c_str(), file_mode);
 		if (!fp)
 		{
-			job.errorMessage = "Falha ao abrir arquivo temporário para gravação.";
+			job.technicalError = fmt::format("cannot open '{}' for writing (errno {})", job.partPath, errno);
+			job.errorMessage = MSG_WRITE_FAILED;
 			WinHttpCloseHandle(hRequest);
 			WinHttpCloseHandle(hConnect);
 			WinHttpCloseHandle(hSession);
-			return false;
+			return AttemptResult::Fatal;
 		}
 
 		job.status = DownloadStatus::Downloading;
 		job.downloadedBytes = is_resume ? static_cast<u64>(existing_bytes) : 0;
 		job.totalBytes = expected_total;
 		job.progress = (expected_total > 0) ? (static_cast<float>(job.downloadedBytes) / static_cast<float>(expected_total)) : 0.0f;
+		job.statusMessage = is_resume ? "Retomando download..." : "Baixando...";
+		SyncJobUi(job);
 
 		// 128 KB chunk buffer for smooth continuous streaming without memory pressure
 		std::vector<u8> chunk(128 * 1024);
@@ -687,51 +980,34 @@ namespace RomDownloader
 		u64 bytes_since_last_speed = 0;
 		u64 bytes_since_flush = 0;
 
-		bool success = true;
+		AttemptResult result = AttemptResult::Completed;
 		while (true)
 		{
-			if (m_stop_requested)
+			if (m_stop_requested || m_cancel_requested)
 			{
-				success = false;
+				result = AttemptResult::Stopped;
 				break;
 			}
 
-			if (m_cancel_requested)
-			{
-				success = false;
-				break;
-			}
-
-			// Handle emulation pause hook
+			// Pause (button or emulation start): close the connection instead of holding it idle. The server drops an
+			// idle connection after ~1 minute (measured 2026-12-17), so ProcessJob reconnects from the .part on resume.
 			if (m_pause_requested)
 			{
-				std::fflush(fp);
 				job.status = DownloadStatus::Paused;
-				job.statusMessage = "Pausado (Emulação em andamento ou solicitado pelo usuário)";
-				Catalog::Manager::GetInstance().UpdateDownloadProgress(
-					job.fileName, true, true, job.progress, job.downloadedBytes, job.totalBytes);
-
-				while (m_pause_requested && !m_stop_requested && !m_cancel_requested)
-				{
-					std::this_thread::sleep_for(std::chrono::milliseconds(200));
-				}
-
-				if (m_stop_requested || m_cancel_requested)
-				{
-					success = false;
-					break;
-				}
-
-				job.status = DownloadStatus::Downloading;
-				last_speed_time = std::chrono::steady_clock::now();
-				bytes_since_last_speed = 0;
+				job.speedBytesPerSec = 0;
+				job.statusMessage = m_paused_by_vm ? "Pausado (Emulação em andamento)" : "Pausado.";
+				SyncJobUi(job);
+				result = AttemptResult::Paused;
+				break;
 			}
 
 			DWORD bytes_read = 0;
 			if (!WinHttpReadData(hRequest, chunk.data(), static_cast<DWORD>(chunk.size()), &bytes_read))
 			{
-				Console.Error("RomDownloader: WinHttpReadData error %u", GetLastError());
-				success = false;
+				const DWORD err = GetLastError();
+				Console.Error("RomDownloader: WinHttpReadData error %u", err);
+				job.technicalError = fmt::format("WinHttpReadData failed ({}) after {} bytes", err, job.downloadedBytes);
+				result = AttemptResult::Retryable;
 				break;
 			}
 
@@ -745,8 +1021,9 @@ namespace RomDownloader
 			if (written != bytes_read)
 			{
 				Console.Error("RomDownloader: Disk write error on '%s'", job.partPath.c_str());
-				job.errorMessage = "Erro de I/O ao gravar no disco.";
-				success = false;
+				job.technicalError = fmt::format("fwrite to '{}' failed (errno {})", job.partPath, errno);
+				job.errorMessage = MSG_WRITE_FAILED;
+				result = AttemptResult::Fatal;
 				break;
 			}
 
@@ -777,8 +1054,7 @@ namespace RomDownloader
 				job.statusMessage = fmt::format("{:.0f}% ({:.1f} MB / {:.1f} MB) - {:.1f} MB/s",
 					job.progress * 100.0f, mb_down, mb_total, mb_speed);
 
-				Catalog::Manager::GetInstance().UpdateDownloadProgress(
-					job.fileName, true, false, job.progress, job.downloadedBytes, job.totalBytes);
+				SyncJobUi(job);
 
 				last_speed_time = now;
 				bytes_since_last_speed = 0;
@@ -793,12 +1069,14 @@ namespace RomDownloader
 		WinHttpCloseHandle(hSession);
 
 		// If totalBytes was known, ensure complete payload arrived
-		if (success && job.totalBytes > 0 && job.downloadedBytes < job.totalBytes)
+		// A server that drops the connection may end the stream cleanly (no read error): the size check catches it.
+		if (result == AttemptResult::Completed && job.totalBytes > 0 && job.downloadedBytes < job.totalBytes)
 		{
 			Console.Warning("RomDownloader: Incomplete transfer (%llu / %llu bytes)", job.downloadedBytes, job.totalBytes);
-			return false;
+			job.technicalError = fmt::format("server ended the stream early ({} of {} bytes)", job.downloadedBytes, job.totalBytes);
+			return AttemptResult::Retryable;
 		}
 
-		return success;
+		return result;
 	}
 }

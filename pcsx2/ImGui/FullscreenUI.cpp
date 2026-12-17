@@ -75,18 +75,18 @@ void FullscreenUI::GetStandardSelectionFooterText(SmallStringBase& dest, bool ba
 		ImGuiFullscreen::CreateFooterTextString(
 			dest,
 			std::array{
-				std::make_pair(glyphs.dpad_ud, FSUI_VSTR("Change Selection")),
-				std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Select")),
-				std::make_pair(glyphs.cancel(circleOK), back_instead_of_cancel ? FSUI_VSTR("Back") : FSUI_VSTR("Cancel")),
+				std::make_pair(glyphs.dpad_ud, FSUI_VSTR("Mudar Seleção")),
+				std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Selecionar")),
+				std::make_pair(glyphs.cancel(circleOK), back_instead_of_cancel ? FSUI_VSTR("Voltar") : FSUI_VSTR("Cancelar")),
 			});
 	}
 	else
 	{
 		ImGuiFullscreen::CreateFooterTextString(
 			dest, std::array{
-					  std::make_pair(ICON_PF_ARROW_UP ICON_PF_ARROW_DOWN, FSUI_VSTR("Change Selection")),
-					  std::make_pair(ICON_PF_ENTER, FSUI_VSTR("Select")),
-					  std::make_pair(ICON_PF_ESC, back_instead_of_cancel ? FSUI_VSTR("Back") : FSUI_VSTR("Cancel")),
+					  std::make_pair("[Cima / Baixo]", FSUI_VSTR("Mudar Seleção")),
+					  std::make_pair("[Enter]", FSUI_VSTR("Selecionar")),
+					  std::make_pair("[Esc]", back_instead_of_cancel ? FSUI_VSTR("Voltar") : FSUI_VSTR("Cancelar")),
 				  });
 	}
 }
@@ -112,10 +112,10 @@ void ImGuiFullscreen::GetFileSelectorHelpText(SmallStringBase& dest)
 		const auto glyphs = GetGamepadGlyphs();
 		ImGuiFullscreen::CreateFooterTextString(
 			dest, std::array{
-					  std::make_pair(glyphs.dpad_ud, FSUI_VSTR("Change Selection")),
-					  std::make_pair(swapNorthWest ? glyphs.west : glyphs.north, FSUI_VSTR("Parent Directory")),
-					  std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Select")),
-					  std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Cancel")),
+					  std::make_pair(glyphs.dpad_ud, FSUI_VSTR("Mudar Seleção")),
+					  std::make_pair(swapNorthWest ? glyphs.west : glyphs.north, FSUI_VSTR("Pasta Anterior")),
+					  std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Selecionar")),
+					  std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Cancelar")),
 				  });
 	}
 	else
@@ -123,10 +123,10 @@ void ImGuiFullscreen::GetFileSelectorHelpText(SmallStringBase& dest)
 		ImGuiFullscreen::CreateFooterTextString(
 			dest,
 			std::array{
-				std::make_pair(ICON_PF_ARROW_UP ICON_PF_ARROW_DOWN, FSUI_VSTR("Change Selection")),
-				std::make_pair(ICON_PF_BACKSPACE, FSUI_VSTR("Parent Directory")),
-				std::make_pair(ICON_PF_ENTER, FSUI_VSTR("Select")),
-				std::make_pair(ICON_PF_ESC, FSUI_VSTR("Cancel")),
+				std::make_pair("[Cima / Baixo]", FSUI_VSTR("Mudar Seleção")),
+				std::make_pair("[Backspace]", FSUI_VSTR("Pasta Anterior")),
+				std::make_pair("[Enter]", FSUI_VSTR("Selecionar")),
+				std::make_pair("[Esc]", FSUI_VSTR("Cancelar")),
 			});
 	}
 }
@@ -139,16 +139,16 @@ void ImGuiFullscreen::GetInputDialogHelpText(SmallStringBase& dest, bool input_f
 		const auto glyphs = GetGamepadGlyphs();
 #if defined(WINRT_XBOX)
 		const char* select_icon = input_focused ? GetOpenKeyboardButtonIcon() : glyphs.confirm(circleOK);
-		const std::string_view select_text = input_focused ? FSUI_VSTR("Open Keyboard") : FSUI_VSTR("Select");
+		const std::string_view select_text = input_focused ? FSUI_VSTR("Abrir Teclado") : FSUI_VSTR("Selecionar");
 		CreateFooterTextString(dest, std::array{
 										 std::make_pair(select_icon, select_text),
-										 std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Cancel")),
+										 std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Cancelar")),
 									 });
 #else
 		CreateFooterTextString(dest, std::array{
-										 std::make_pair(ICON_PF_KEYBOARD, FSUI_VSTR("Enter Value")),
-										 std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Select")),
-										 std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Cancel")),
+										 std::make_pair("[Teclado]", FSUI_VSTR("Digitar Texto")),
+										 std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Selecionar")),
+										 std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Cancelar")),
 									 });
 #endif
 	}
@@ -156,10 +156,10 @@ void ImGuiFullscreen::GetInputDialogHelpText(SmallStringBase& dest, bool input_f
 	{
 		CreateFooterTextString(dest, std::array{
 #if !defined(WINRT_XBOX)
-										 std::make_pair(ICON_PF_KEYBOARD, FSUI_VSTR("Enter Value")),
+										 std::make_pair("[Teclado]", FSUI_VSTR("Digitar Texto")),
 #endif
-										 std::make_pair(ICON_PF_ENTER, FSUI_VSTR("Select")),
-										 std::make_pair(ICON_PF_ESC, FSUI_VSTR("Cancel")),
+										 std::make_pair("[Enter]", FSUI_VSTR("Selecionar")),
+										 std::make_pair("[Esc]", FSUI_VSTR("Cancelar")),
 									 });
 	}
 }
@@ -1513,27 +1513,27 @@ void FullscreenUI::DrawLandingWindow()
 		const bool swapNorthWest = ImGuiManager::IsGamepadNorthWestSwapped();
 		const auto glyphs = GetGamepadGlyphs();
 		SetFullscreenFooterText(std::array{
-			std::make_pair(glyphs.select, FSUI_VSTR("About")),
-			std::make_pair(glyphs.dpad_lr, FSUI_VSTR("Navigate")),
-			std::make_pair(swapNorthWest ? glyphs.west : glyphs.north, FSUI_VSTR("Game List")),
+			std::make_pair(glyphs.select, FSUI_VSTR("Sobre")),
+			std::make_pair(glyphs.dpad_lr, FSUI_VSTR("Navegar")),
+			std::make_pair(swapNorthWest ? glyphs.west : glyphs.north, FSUI_VSTR("Catálogo / Jogos")),
 #if !defined(WINRT_XBOX) // Xbox/UWP: We are always fullscreen
-			std::make_pair(swapNorthWest ? glyphs.north : glyphs.west, FSUI_VSTR("Toggle Fullscreen")),
+			std::make_pair(swapNorthWest ? glyphs.north : glyphs.west, FSUI_VSTR("Tela Cheia")),
 #endif
-			std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Select")),
-			std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Exit")),
+			std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Selecionar")),
+			std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Sair")),
 		});
 	}
 	else
 	{
 		SetFullscreenFooterText(std::array{
-			std::make_pair(ICON_PF_F1, FSUI_VSTR("About")),
+			std::make_pair("[F1]", FSUI_VSTR("Sobre")),
 #if !defined(WINRT_XBOX) // Xbox/UWP: We are always fullscreen
-			std::make_pair(ICON_PF_F11, FSUI_VSTR("Toggle Fullscreen")),
+			std::make_pair("[F11]", FSUI_VSTR("Tela Cheia")),
 #endif
-			std::make_pair(ICON_PF_ARROW_LEFT ICON_PF_ARROW_RIGHT, FSUI_VSTR("Navigate")),
-			std::make_pair(ICON_PF_SPACE, FSUI_VSTR("Game List")),
-			std::make_pair(ICON_PF_ENTER, FSUI_VSTR("Select")),
-			std::make_pair(ICON_PF_ESC, FSUI_VSTR("Exit")),
+			std::make_pair("[Esq / Dir]", FSUI_VSTR("Navegar")),
+			std::make_pair("[Espaço]", FSUI_VSTR("Catálogo / Jogos")),
+			std::make_pair("[Enter]", FSUI_VSTR("Selecionar")),
+			std::make_pair("[Esc]", FSUI_VSTR("Sair")),
 		});
 	}
 }
@@ -1589,19 +1589,19 @@ void FullscreenUI::DrawStartGameWindow()
 		const bool swapNorthWest = ImGuiManager::IsGamepadNorthWestSwapped();
 		const auto glyphs = GetGamepadGlyphs();
 		SetFullscreenFooterText(std::array{
-			std::make_pair(glyphs.dpad_lr, FSUI_VSTR("Navigate")),
-			std::make_pair(swapNorthWest ? glyphs.north : glyphs.west, FSUI_VSTR("Load Global State")),
-			std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Select")),
-			std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Back")),
+			std::make_pair(glyphs.dpad_lr, FSUI_VSTR("Navegar")),
+			std::make_pair(swapNorthWest ? glyphs.north : glyphs.west, FSUI_VSTR("Carregar Save")),
+			std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Selecionar")),
+			std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Voltar")),
 		});
 	}
 	else
 	{
 		SetFullscreenFooterText(std::array{
-			std::make_pair(ICON_PF_ARROW_LEFT ICON_PF_ARROW_RIGHT, FSUI_VSTR("Navigate")),
-			std::make_pair(ICON_PF_F1, FSUI_VSTR("Load Global State")),
-			std::make_pair(ICON_PF_ENTER, FSUI_VSTR("Select")),
-			std::make_pair(ICON_PF_ESC, FSUI_VSTR("Back")),
+			std::make_pair("[Esq / Dir]", FSUI_VSTR("Navegar")),
+			std::make_pair("[F1]", FSUI_VSTR("Carregar Save")),
+			std::make_pair("[Enter]", FSUI_VSTR("Selecionar")),
+			std::make_pair("[Esc]", FSUI_VSTR("Voltar")),
 		});
 	}
 }
@@ -1650,17 +1650,17 @@ void FullscreenUI::DrawExitWindow()
 		const bool circleOK = ImGui::GetIO().ConfigNavSwapGamepadButtons;
 		const auto glyphs = GetGamepadGlyphs();
 		SetFullscreenFooterText(std::array{
-			std::make_pair(glyphs.dpad_lr, FSUI_VSTR("Navigate")),
-			std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Select")),
-			std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Back")),
+			std::make_pair(glyphs.dpad_lr, FSUI_VSTR("Navegar")),
+			std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Selecionar")),
+			std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Voltar")),
 		});
 	}
 	else
 	{
 		SetFullscreenFooterText(std::array{
-			std::make_pair(ICON_PF_ARROW_LEFT ICON_PF_ARROW_RIGHT, FSUI_VSTR("Navigate")),
-			std::make_pair(ICON_PF_ENTER, FSUI_VSTR("Select")),
-			std::make_pair(ICON_PF_ESC, FSUI_VSTR("Back")),
+			std::make_pair("[Esq / Dir]", FSUI_VSTR("Navegar")),
+			std::make_pair("[Enter]", FSUI_VSTR("Selecionar")),
+			std::make_pair("[Esc]", FSUI_VSTR("Voltar")),
 		});
 	}
 }
@@ -1959,17 +1959,17 @@ void FullscreenUI::DrawPauseMenu(MainWindowType type)
 		const bool circleOK = ImGui::GetIO().ConfigNavSwapGamepadButtons;
 		const auto glyphs = GetGamepadGlyphs();
 		SetFullscreenFooterText(std::array{
-			std::make_pair(glyphs.dpad_ud, FSUI_VSTR("Change Selection")),
-			std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Select")),
-			std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Return To Game")),
+			std::make_pair(glyphs.dpad_ud, FSUI_VSTR("Mudar Seleção")),
+			std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Selecionar")),
+			std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Voltar ao Jogo")),
 		});
 	}
 	else
 	{
 		SetFullscreenFooterText(std::array{
-			std::make_pair(ICON_PF_ARROW_UP ICON_PF_ARROW_DOWN, FSUI_VSTR("Change Selection")),
-			std::make_pair(ICON_PF_ENTER, FSUI_VSTR("Select")),
-			std::make_pair(ICON_PF_ESC, FSUI_VSTR("Return To Game")),
+			std::make_pair("[Cima / Baixo]", FSUI_VSTR("Mudar Seleção")),
+			std::make_pair("[Enter]", FSUI_VSTR("Selecionar")),
+			std::make_pair("[Esc]", FSUI_VSTR("Voltar ao Jogo")),
 		});
 	}
 }
@@ -2406,19 +2406,19 @@ void FullscreenUI::DrawSaveStateSelector(bool is_loading)
 			const bool swapNorthWest = ImGuiManager::IsGamepadNorthWestSwapped();
 			const auto glyphs = GetGamepadGlyphs();
 			SetFullscreenFooterText(std::array{
-				std::make_pair(glyphs.dpad, FSUI_VSTR("Select State")),
-				std::make_pair(swapNorthWest ? glyphs.north : glyphs.west, FSUI_VSTR("Options")),
-				std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Load/Save State")),
-				std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Cancel")),
+				std::make_pair(glyphs.dpad, FSUI_VSTR("Escolher Slot")),
+				std::make_pair(swapNorthWest ? glyphs.north : glyphs.west, FSUI_VSTR("Opções")),
+				std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Carregar / Salvar")),
+				std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Cancelar")),
 			});
 		}
 		else
 		{
 			SetFullscreenFooterText(std::array{
-				std::make_pair(ICON_PF_ARROW_UP ICON_PF_ARROW_DOWN ICON_PF_ARROW_LEFT ICON_PF_ARROW_RIGHT, FSUI_VSTR("Select State")),
-				std::make_pair(ICON_PF_F1, FSUI_VSTR("Options")),
-				std::make_pair(ICON_PF_ENTER, FSUI_VSTR("Load/Save State")),
-				std::make_pair(ICON_PF_ESC, FSUI_VSTR("Cancel")),
+				std::make_pair("[Setas]", FSUI_VSTR("Escolher Slot")),
+				std::make_pair("[F1]", FSUI_VSTR("Opções")),
+				std::make_pair("[Enter]", FSUI_VSTR("Carregar / Salvar")),
+				std::make_pair("[Esc]", FSUI_VSTR("Cancelar")),
 			});
 		}
 	}
@@ -2773,10 +2773,20 @@ void FullscreenUI::DrawCatalogCardBadges(const Catalog::Group& group, ImDrawList
 
 	bool is_downloading = false;
 	bool is_paused = false;
+	bool is_queued_only = false;
 	float download_progress = 0.0f;
 
 	for (const auto& variant : group.variants)
 	{
+		RomDownloader::Job job_info;
+		if (RomDownloader::Manager::GetInstance().GetJob(variant.fileName, &job_info))
+		{
+			is_downloading = true;
+			download_progress = job_info.progress;
+			is_paused = job_info.IsPaused();
+			is_queued_only = job_info.IsQueued();
+			break;
+		}
 		if (variant.isDownloading || RomDownloader::Manager::GetInstance().IsGameDownloading(variant.fileName))
 		{
 			is_downloading = true;
@@ -2789,11 +2799,18 @@ void FullscreenUI::DrawCatalogCardBadges(const Catalog::Group& group, ImDrawList
 
 	if (is_downloading)
 	{
-		// Top right downloading / paused badge
+		// Top right downloading / paused / queued badge
 		if (is_paused)
 		{
 			draw_list->AddCircleFilled(badge_rect.GetCenter(), badge_radius, IM_COL32(230, 162, 20, 240));
 			const char* icon = ICON_FA_PAUSE;
+			const ImVec2 isz = ImGui::CalcTextSize(icon);
+			draw_list->AddText(badge_rect.GetCenter() - isz * 0.5f, IM_COL32(255, 255, 255, 255), icon);
+		}
+		else if (is_queued_only)
+		{
+			draw_list->AddCircleFilled(badge_rect.GetCenter(), badge_radius, IM_COL32(210, 145, 25, 240));
+			const char* icon = ICON_FA_CLOCK;
 			const ImVec2 isz = ImGui::CalcTextSize(icon);
 			draw_list->AddText(badge_rect.GetCenter() - isz * 0.5f, IM_COL32(255, 255, 255, 255), icon);
 		}
@@ -2813,12 +2830,14 @@ void FullscreenUI::DrawCatalogCardBadges(const Catalog::Group& group, ImDrawList
 
 		const float pct = std::clamp(download_progress, 0.0f, 1.0f);
 		const ImVec2 bar_fill_max(min.x + (max.x - min.x) * pct, max.y);
-		draw_list->AddRectFilled(bar_bg_min, bar_fill_max,
-			is_paused ? IM_COL32(230, 162, 20, 240) : IM_COL32(0, 122, 255, 240), LayoutScale(2.0f));
+		const ImU32 fill_col = is_paused ? IM_COL32(230, 162, 20, 240) : (is_queued_only ? IM_COL32(210, 145, 25, 240) : IM_COL32(0, 122, 255, 240));
+		draw_list->AddRectFilled(bar_bg_min, bar_fill_max, fill_col, LayoutScale(2.0f));
 
-		// Text pill showing percent or downloading status
+		// Text pill showing percent, queued, or downloading status
 		std::string pct_text;
-		if (pct > 0.0f)
+		if (is_queued_only)
+			pct_text = "Na fila";
+		else if (pct > 0.0f)
 			pct_text = fmt::format("{:.0f}%", pct * 100.0f);
 		else if (is_paused)
 			pct_text = "Pausado";
@@ -2932,36 +2951,62 @@ void FullscreenUI::HandleCatalogEntryActivate(size_t group_index)
 	if (!group)
 		return;
 
-	auto handle_variant_action = [](const Catalog::Entry& variant) {
-		const bool is_dl = RomDownloader::Manager::GetInstance().IsGameDownloading(variant.fileName);
+	auto open_active_download_options = [](const Catalog::Entry& variant, bool confirm_cancel) {
+		RomDownloader::Job job_info;
+		const bool has_job = RomDownloader::Manager::GetInstance().GetJob(variant.fileName, &job_info);
+		const bool is_queued_only = has_job && job_info.IsQueued();
 		const bool is_p = RomDownloader::Manager::GetInstance().IsGamePaused(variant.fileName);
 
-		if (is_dl)
+		ImGuiFullscreen::ChoiceDialogOptions dl_opts;
+		if (is_queued_only)
 		{
-			RomDownloader::Job job_info;
-			std::string status_txt = is_p ? "Pausado" : "Baixando...";
-			if (RomDownloader::Manager::GetInstance().GetJob(variant.fileName, &job_info))
-				status_txt = job_info.statusMessage;
-
-			ImGuiFullscreen::ChoiceDialogOptions dl_opts;
-			if (is_p)
-				dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_PLAY, "Retomar Download"), false);
-			else
-				dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_PAUSE, "Pausar Download"), false);
-
-			dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_XMARK, "Cancelar Download"), false);
-			dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_SQUARE_XMARK, "Fechar"), false);
+			dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_LIST, "Ver Fila de Downloads"), false);
+			dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_XMARK, "Remover da Fila"), false);
+			dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_SQUARE_XMARK, "Fechar (B)"), false);
 
 			OpenChoiceDialog(variant.fileName.c_str(), false, std::move(dl_opts),
-				[variant, is_p](s32 idx, const std::string&, bool) {
+				[variant](s32 idx, const std::string&, bool) {
+					CloseChoiceDialog();
 					if (idx == 0)
 					{
-						if (is_p)
-							RomDownloader::Manager::GetInstance().ResumeCurrentDownload();
-						else
-							RomDownloader::Manager::GetInstance().PauseCurrentDownload();
+						s_current_main_nav_tab = MainNavTab::Queue;
+						QueueResetFocus(FocusResetType::WindowChanged);
 					}
 					else if (idx == 1)
+					{
+						RomDownloader::Manager::GetInstance().RemoveJob(variant.fileName);
+						ShowToast(FSUI_ICONSTR(ICON_FA_XMARK, "Fila"), FSUI_STR("Item removido da fila."), 3.0f);
+					}
+				});
+			return;
+		}
+
+		if (is_p)
+			dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_PLAY, "Retomar Download"), false);
+		else
+			dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_PAUSE, "Pausar Download"), false);
+
+		dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_LIST, "Ver Fila de Downloads"), false);
+		dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_XMARK, "Cancelar Download"), false);
+		dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_SQUARE_XMARK, "Fechar (B)"), false);
+
+		OpenChoiceDialog(variant.fileName.c_str(), false, std::move(dl_opts),
+			[variant, is_p, confirm_cancel](s32 idx, const std::string&, bool) {
+				if (idx == 0)
+				{
+					if (is_p)
+						RomDownloader::Manager::GetInstance().ResumeCurrentDownload();
+					else
+						RomDownloader::Manager::GetInstance().PauseCurrentDownload();
+				}
+				else if (idx == 1)
+				{
+					s_current_main_nav_tab = MainNavTab::Queue;
+					QueueResetFocus(FocusResetType::WindowChanged);
+				}
+				else if (idx == 2)
+				{
+					if (confirm_cancel)
 					{
 						OpenConfirmMessageDialog(
 							FSUI_ICONSTR(ICON_FA_TRIANGLE_EXCLAMATION, "Cancelar Download"),
@@ -2976,8 +3021,20 @@ void FullscreenUI::HandleCatalogEntryActivate(size_t group_index)
 							FSUI_ICONSTR(ICON_FA_CHECK, "Sim"),
 							FSUI_ICONSTR(ICON_FA_XMARK, "Não"));
 					}
-					CloseChoiceDialog();
-				});
+					else
+					{
+						RomDownloader::Manager::GetInstance().CancelDownload(variant.fileName);
+						ShowToast(FSUI_ICONSTR(ICON_FA_XMARK, "Download"), FSUI_STR("Download cancelado com sucesso."), 3.0f);
+					}
+				}
+				CloseChoiceDialog();
+			});
+	};
+
+	auto handle_variant_action = [&open_active_download_options](const Catalog::Entry& variant) {
+		if (RomDownloader::Manager::GetInstance().IsGameDownloading(variant.fileName))
+		{
+			open_active_download_options(variant, true);
 			return;
 		}
 
@@ -3020,7 +3077,7 @@ void FullscreenUI::HandleCatalogEntryActivate(size_t group_index)
 					}
 				}, true,
 				FSUI_ICONSTR(ICON_FA_DOWNLOAD, "Baixar"),
-				FSUI_ICONSTR(ICON_FA_XMARK, "Cancelar"));
+				FSUI_ICONSTR(ICON_FA_XMARK, "Cancelar (B)"));
 		}
 	};
 
@@ -3030,10 +3087,16 @@ void FullscreenUI::HandleCatalogEntryActivate(size_t group_index)
 		for (size_t i = 0; i < group->variants.size(); ++i)
 		{
 			const auto& v = group->variants[i];
-			const bool is_dl = RomDownloader::Manager::GetInstance().IsGameDownloading(v.fileName);
+			RomDownloader::Job vjob;
+			const bool has_vjob = RomDownloader::Manager::GetInstance().GetJob(v.fileName, &vjob);
+			const bool is_dl = has_vjob || RomDownloader::Manager::GetInstance().IsGameDownloading(v.fileName);
 			std::string label;
 			if (is_dl)
-				label = fmt::format("{} {} [{}] (Baixando...)", ICON_FA_CLOUD_ARROW_DOWN, v.fileName, v.IsChd() ? "CHD" : "ISO");
+			{
+				const char* state_str = (has_vjob && vjob.IsQueued()) ? "Na Fila" :
+										((has_vjob && vjob.IsPaused()) ? "Pausado" : "Baixando...");
+				label = fmt::format("{} {} [{}] ({})", ICON_FA_CLOUD_ARROW_DOWN, v.fileName, v.IsChd() ? "CHD" : "ISO", state_str);
+			}
 			else if (v.isDownloaded)
 				label = fmt::format("{} {} [{}] (Baixado)", ICON_FA_PLAY, v.fileName, v.IsChd() ? "CHD" : "ISO");
 			else if (RomDownloader::Manager::GetInstance().ResolveSources(v).empty())
@@ -3042,10 +3105,10 @@ void FullscreenUI::HandleCatalogEntryActivate(size_t group_index)
 				label = fmt::format("{} {} [{}] (Baixar)", ICON_FA_CLOUD_ARROW_DOWN, v.fileName, v.IsChd() ? "CHD" : "ISO");
 			options.emplace_back(std::move(label), false);
 		}
-		options.emplace_back(FSUI_ICONSTR(ICON_FA_SQUARE_XMARK, "Cancelar"), false);
+		options.emplace_back(FSUI_ICONSTR(ICON_FA_SQUARE_XMARK, "Cancelar (B)"), false);
 
 		OpenChoiceDialog(group->title.c_str(), false, std::move(options),
-			[group_index](s32 index, const std::string&, bool) {
+			[group_index, open_active_download_options](s32 index, const std::string&, bool) {
 				CloseChoiceDialog();
 
 				const Catalog::Group* g = Catalog::Manager::GetInstance().GetGroup(group_index);
@@ -3059,32 +3122,7 @@ void FullscreenUI::HandleCatalogEntryActivate(size_t group_index)
 				}
 				else if (RomDownloader::Manager::GetInstance().IsGameDownloading(selected_variant.fileName))
 				{
-					const bool is_p = RomDownloader::Manager::GetInstance().IsGamePaused(selected_variant.fileName);
-					ImGuiFullscreen::ChoiceDialogOptions dl_opts;
-					if (is_p)
-						dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_PLAY, "Retomar Download"), false);
-					else
-						dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_PAUSE, "Pausar Download"), false);
-
-					dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_XMARK, "Cancelar Download"), false);
-					dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_SQUARE_XMARK, "Fechar"), false);
-
-					OpenChoiceDialog(selected_variant.fileName.c_str(), false, std::move(dl_opts),
-						[selected_variant, is_p](s32 idx, const std::string&, bool) {
-							CloseChoiceDialog();
-							if (idx == 0)
-							{
-								if (is_p)
-									RomDownloader::Manager::GetInstance().ResumeCurrentDownload();
-								else
-									RomDownloader::Manager::GetInstance().PauseCurrentDownload();
-							}
-							else if (idx == 1)
-							{
-								RomDownloader::Manager::GetInstance().CancelDownload(selected_variant.fileName);
-								ShowToast(FSUI_ICONSTR(ICON_FA_XMARK, "Download"), FSUI_STR("Download cancelado com sucesso."), 3.0f);
-							}
-						});
+					open_active_download_options(selected_variant, false);
 				}
 				else
 				{
@@ -3130,7 +3168,7 @@ void FullscreenUI::HandleSavedEntryOptions(const Catalog::Entry* entry)
 		{FSUI_ICONSTR(ICON_FA_COMPACT_DISC, "Jogar (Full Boot)"), false},
 		{FSUI_ICONSTR(ICON_FA_WRENCH, "Configurações do Jogo"), false},
 		{FSUI_ICONSTR(ICON_FA_TRASH_CAN, "Excluir do Console"), false},
-		{FSUI_ICONSTR(ICON_FA_SQUARE_XMARK, "Fechar Menu"), false},
+		{FSUI_ICONSTR(ICON_FA_SQUARE_XMARK, "Fechar Menu (B)"), false},
 	};
 
 	OpenChoiceDialog(entry_title.c_str(), false, std::move(options),
@@ -3172,7 +3210,7 @@ void FullscreenUI::HandleSavedEntryOptions(const Catalog::Entry* entry)
 									ShowToast(FSUI_STR("Erro"), fmt::format(FSUI_FSTR("Falha ao excluir arquivo: {}"), error.GetDescription()), 4.0f);
 								}
 							}
-						}, false, ICON_FA_TRASH_CAN " Excluir", ICON_FA_XMARK " Cancelar");
+						}, false, ICON_FA_TRASH_CAN " Excluir", ICON_FA_XMARK " Cancelar (B)");
 					break;
 				}
 				default:
@@ -3180,6 +3218,8 @@ void FullscreenUI::HandleSavedEntryOptions(const Catalog::Entry* entry)
 			}
 		});
 }
+
+static bool s_cleared_search_this_frame = false;
 
 void FullscreenUI::DrawCatalogGrid(const ImVec2& heading_size)
 {
@@ -3235,10 +3275,18 @@ void FullscreenUI::DrawCatalogGrid(const ImVec2& heading_size)
 		ImGui::TextUnformatted(no_results.c_str());
 		ImGui::PopFont();
 
+		ImGui::SetCursorPosY(ImGui::GetCursorPosY() + LayoutScale(10.0f));
+		ImGui::PushFont(g_medium_font.first, g_medium_font.second);
+		const char* hint_txt = FSUI_CSTR("Pressione [X] para limpar a busca ou [Y] para buscar outro jogo.");
+		const float hw = ImGui::CalcTextSize(hint_txt).x;
+		ImGui::SetCursorPosX((ImGui::GetWindowWidth() - hw) * 0.5f);
+		ImGui::TextUnformatted(hint_txt);
+		ImGui::PopFont();
+
 		ImGui::SetCursorPosY(ImGui::GetCursorPosY() + LayoutScale(15.0f));
-		const float btn_w = LayoutScale(220.0f);
+		const float btn_w = LayoutScale(240.0f);
 		ImGui::SetCursorPosX((ImGui::GetWindowWidth() - btn_w) * 0.5f);
-		if (ImGui::Button(FSUI_ICONSTR(ICON_FA_XMARK, "Limpar Busca"), ImVec2(btn_w, LayoutScale(LAYOUT_MENU_BUTTON_HEIGHT_NO_SUMMARY))))
+		if (ImGui::Button(FSUI_ICONSTR(ICON_FA_XMARK, "Limpar Busca (X)"), ImVec2(btn_w, LayoutScale(LAYOUT_MENU_BUTTON_HEIGHT_NO_SUMMARY))))
 		{
 			s_catalog_search_query.clear();
 		}
@@ -3382,8 +3430,8 @@ void FullscreenUI::DrawSavedGrid(const ImVec2& heading_size)
 		ImGui::SetCursorPosY(ImGui::GetCursorPosY() + LayoutScale(10.0f));
 		ImGui::PushFont(g_medium_font.first, g_medium_font.second);
 		const char* msg2 = s_saved_search_query.empty() ?
-			FSUI_CSTR("Acesse a aba [ Catálogo ] (pressione LB) para explorar e baixar jogos de PS2 prontos para jogar.") :
-			FSUI_CSTR("Pressione (X) para limpar a busca atual.");
+			FSUI_CSTR("Acesse a aba [ Catálogo ] (pressione [LB / RB]) para explorar e baixar jogos de PS2 prontos para jogar.") :
+			FSUI_CSTR("Pressione [X] para limpar a busca atual ou [Y] para buscar outro jogo.");
 		const float w2 = ImGui::CalcTextSize(msg2).x;
 		ImGui::SetCursorPosX((ImGui::GetWindowWidth() - w2) * 0.5f);
 		ImGui::TextUnformatted(msg2);
@@ -3484,7 +3532,8 @@ void FullscreenUI::DrawSavedGrid(const ImVec2& heading_size)
 			{
 				HandleSavedEntryActivate(entry);
 			}
-			else if (hovered && (ImGui::IsItemClicked(ImGuiMouseButton_Right) || ImGui::Shortcut(ImGuiKey_NavGamepadMenu) ||
+			else if (hovered && (ImGui::IsItemClicked(ImGuiMouseButton_Right) ||
+									(!s_cleared_search_this_frame && ImGui::Shortcut(ImGuiKey_NavGamepadMenu)) ||
 									ImGui::Shortcut(ImGuiKey_F3) || ImGui::Shortcut(ImGuiKey_GamepadStart)))
 			{
 				HandleSavedEntryOptions(entry);
@@ -3497,8 +3546,308 @@ void FullscreenUI::DrawSavedGrid(const ImVec2& heading_size)
 	EndFullscreenWindow();
 }
 
+static std::string FormatDownloadSpeed(u32 bytes_per_sec)
+{
+	if (bytes_per_sec >= 1024u * 1024u)
+		return fmt::format("{:.1f} MB/s", static_cast<double>(bytes_per_sec) / (1024.0 * 1024.0));
+	if (bytes_per_sec >= 1024u)
+		return fmt::format("{:.0f} KB/s", static_cast<double>(bytes_per_sec) / 1024.0);
+	return fmt::format("{} B/s", bytes_per_sec);
+}
+
+static std::string FormatDownloadSize(u64 bytes)
+{
+	if (bytes >= 1024ULL * 1024ULL * 1024ULL)
+		return fmt::format("{:.1f} GB", static_cast<double>(bytes) / (1024.0 * 1024.0 * 1024.0));
+	return fmt::format("{:.0f} MB", static_cast<double>(bytes) / (1024.0 * 1024.0));
+}
+
+void FullscreenUI::DrawQueueView(const ImVec2& heading_size)
+{
+	ImGuiIO& io = ImGui::GetIO();
+	if (!BeginFullscreenWindow(
+			ImVec2(0.0f, heading_size.y),
+			ImVec2(io.DisplaySize.x, io.DisplaySize.y - heading_size.y - LayoutScale(LAYOUT_FOOTER_HEIGHT)), "queue_view",
+			UIBackgroundColor, 0.0f, ImVec2(24.0f, 16.0f)))
+	{
+		EndFullscreenWindow();
+		return;
+	}
+
+	if (!AreAnyDialogsOpen() && WantsToCloseMenu())
+		SwitchToLanding();
+
+	ResetFocusHere();
+
+	auto& dl_mgr = RomDownloader::Manager::GetInstance();
+	const std::vector<RomDownloader::Job> jobs = dl_mgr.GetAllJobs();
+
+	size_t active_or_queued = 0;
+	size_t finished_count = 0;
+	for (const auto& j : jobs)
+	{
+		if (j.IsCompleted() || j.IsFailed() || j.IsCancelled())
+			++finished_count;
+		else
+			++active_or_queued;
+	}
+
+	ImGui::PushFont(g_large_font.first, g_large_font.second);
+	ImGui::AlignTextToFramePadding();
+	if (jobs.empty())
+	{
+		ImGui::TextColored(UIBackgroundTextColor, "%s", FSUI_CSTR("Nenhuma tarefa na fila."));
+	}
+	else
+	{
+		const std::string summary = fmt::format(
+			FSUI_FSTR("{} {} na fila ({} {})"),
+			jobs.size(), jobs.size() == 1 ? "tarefa" : "tarefas",
+			active_or_queued, active_or_queued == 1 ? "ativa/aguardando" : "ativas/aguardando");
+		ImGui::TextColored(UIBackgroundTextColor, "%s", summary.c_str());
+	}
+
+	if (finished_count > 0)
+	{
+		ImGui::SameLine(0.0f, LayoutScale(20.0f));
+		if (ImGui::Button(FSUI_ICONSTR(ICON_FA_BROOM, "Limpar Concluídos"), ImVec2(LayoutScale(220.0f), LayoutScale(32.0f))))
+		{
+			dl_mgr.ClearFinishedJobs();
+		}
+	}
+	ImGui::PopFont();
+
+	ImGui::Spacing();
+	ImGui::Separator();
+	ImGui::Spacing();
+
+	if (jobs.empty())
+	{
+		ImGui::SetCursorPosY(ImGui::GetWindowHeight() * 0.28f);
+		ImGui::PushFont(g_large_font.first, g_large_font.second);
+		const char* empty_title = FSUI_CSTR("Nenhuma tarefa ativa na fila de downloads.");
+		ImGui::SetCursorPosX((ImGui::GetWindowWidth() - ImGui::CalcTextSize(empty_title).x) * 0.5f);
+		ImGui::TextUnformatted(empty_title);
+		ImGui::PopFont();
+
+		ImGui::SetCursorPosY(ImGui::GetCursorPosY() + LayoutScale(10.0f));
+		ImGui::PushFont(g_medium_font.first, g_medium_font.second);
+		const char* empty_hint = FSUI_CSTR("Vá para a aba [ Catálogo ] (pressione [LB / RB]), escolha um jogo e clique em 'Baixar' para adicionar à fila.");
+		ImGui::SetCursorPosX((ImGui::GetWindowWidth() - ImGui::CalcTextSize(empty_hint).x) * 0.5f);
+		ImGui::TextUnformatted(empty_hint);
+		ImGui::PopFont();
+
+		ImGui::SetCursorPosY(ImGui::GetCursorPosY() + LayoutScale(22.0f));
+		const float btn_w = LayoutScale(240.0f);
+		ImGui::SetCursorPosX((ImGui::GetWindowWidth() - btn_w) * 0.5f);
+		if (ImGui::Button(FSUI_ICONSTR(ICON_FA_BOOK, "Ir para o Catálogo"), ImVec2(btn_w, LayoutScale(LAYOUT_MENU_BUTTON_HEIGHT_NO_SUMMARY))))
+		{
+			s_current_main_nav_tab = MainNavTab::Catalog;
+			QueueResetFocus(FocusResetType::WindowChanged);
+		}
+
+		EndFullscreenWindow();
+		return;
+	}
+
+	if (!ImGui::BeginChild("##queue_scroll", ImVec2(-1.0f, -1.0f), false))
+	{
+		ImGui::EndChild();
+		EndFullscreenWindow();
+		return;
+	}
+
+	const ImGuiStyle& style = ImGui::GetStyle();
+	const float large_line_h = GetLineHeight(g_large_font);
+	const float med_line_h = GetLineHeight(g_medium_font);
+	const float btn_h = LayoutScale(30.0f);
+	const float thumb_w = LayoutScale(60.0f);
+	const float thumb_h = LayoutScale(80.0f);
+
+	for (size_t i = 0; i < jobs.size(); ++i)
+	{
+		const RomDownloader::Job& j = jobs[i];
+		ImGui::PushID(static_cast<int>(i));
+
+		const bool is_finished = j.IsCompleted() || j.IsFailed() || j.IsCancelled();
+		const bool is_error = j.IsFailed();
+		const bool is_paused = j.IsPaused();
+		const bool is_queued = j.IsQueued();
+		const bool is_active = !is_finished && !is_queued;
+
+		ImVec4 status_col(0.45f, 0.78f, 1.0f, 1.0f);
+		const char* status_lbl = "Processando";
+		if (j.IsCompleted())
+		{
+			status_col = ImVec4(0.25f, 0.90f, 0.45f, 1.0f);
+			status_lbl = "Pronto";
+		}
+		else if (is_error)
+		{
+			status_col = ImVec4(1.0f, 0.42f, 0.42f, 1.0f);
+			status_lbl = "Erro";
+		}
+		else if (j.IsCancelled())
+		{
+			status_col = ImVec4(0.75f, 0.75f, 0.75f, 1.0f);
+			status_lbl = "Cancelado";
+		}
+		else if (is_paused)
+		{
+			status_col = ImVec4(1.0f, 0.78f, 0.30f, 1.0f);
+			status_lbl = "Pausado";
+		}
+		else if (is_queued)
+		{
+			status_col = ImVec4(0.95f, 0.80f, 0.35f, 1.0f);
+			status_lbl = "Na fila";
+		}
+		else if (j.IsDownloading())
+		{
+			status_col = ImVec4(0.35f, 0.82f, 1.0f, 1.0f);
+			status_lbl = "Baixando";
+		}
+
+		const float right_h = large_line_h + (is_error ? med_line_h * 2.0f : med_line_h) + btn_h + style.ItemSpacing.y * 2.0f;
+		const float row_h = std::max(thumb_h, right_h) + style.WindowPadding.y * 2.0f + style.ChildBorderSize * 2.0f + LayoutScale(8.0f);
+
+		ImGui::PushStyleColor(ImGuiCol_ChildBg, MulAlpha(UIPrimaryColor, 0.90f));
+		ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, LayoutScale(6.0f));
+		if (ImGui::BeginChild("##queue_row", ImVec2(-1.0f, row_h), true,
+				ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse))
+		{
+			// Cover thumbnail on the left
+			const ImVec2 thumb_pos = ImGui::GetCursorScreenPos();
+			ImGui::Dummy(ImVec2(thumb_w, thumb_h));
+			const Catalog::Group* grp = !j.groupKey.empty() ? Catalog::Manager::GetInstance().FindGroupByGroupKey(j.groupKey) : nullptr;
+			if (grp)
+			{
+				DrawCatalogCover(*grp, ImGui::GetWindowDrawList(), thumb_pos, thumb_pos + ImVec2(thumb_w, thumb_h));
+			}
+			else
+			{
+				Catalog::Group fallback_grp;
+				fallback_grp.groupKey = j.groupKey;
+				fallback_grp.title = j.title;
+				fallback_grp.coverUrl = j.sourceEntry.coverUrl;
+				if (!j.sourceEntry.fileName.empty())
+					fallback_grp.variants.push_back(j.sourceEntry);
+				DrawCatalogCover(fallback_grp, ImGui::GetWindowDrawList(), thumb_pos, thumb_pos + ImVec2(thumb_w, thumb_h));
+			}
+			ImGui::SameLine(0.0f, LayoutScale(14.0f));
+
+			ImGui::BeginGroup();
+
+			// Title + status badge + live download metrics
+			ImGui::PushFont(g_large_font.first, g_large_font.second);
+			ImGui::TextColored(UIPrimaryTextColor, "%s", j.title.c_str());
+			ImGui::PopFont();
+
+			ImGui::PushFont(g_medium_font.first, g_medium_font.second);
+			ImGui::SameLine(0.0f, LayoutScale(12.0f));
+			ImGui::AlignTextToFramePadding();
+			ImGui::TextColored(status_col, "[%s]", status_lbl);
+
+			if (is_active)
+			{
+				const float pct = std::clamp(j.progress, 0.0f, 1.0f) * 100.0f;
+				if (j.totalBytes > 0)
+				{
+					ImGui::SameLine(0.0f, LayoutScale(12.0f));
+					if (j.speedBytesPerSec > 0)
+					{
+						ImGui::Text("%.1f%% (%s / %s)  %s", pct,
+							FormatDownloadSize(j.downloadedBytes).c_str(),
+							FormatDownloadSize(j.totalBytes).c_str(),
+							FormatDownloadSpeed(j.speedBytesPerSec).c_str());
+					}
+					else
+					{
+						ImGui::Text("%.1f%% (%s / %s)", pct,
+							FormatDownloadSize(j.downloadedBytes).c_str(),
+							FormatDownloadSize(j.totalBytes).c_str());
+					}
+				}
+				else if (j.speedBytesPerSec > 0)
+				{
+					ImGui::SameLine(0.0f, LayoutScale(12.0f));
+					ImGui::Text("%s", FormatDownloadSpeed(j.speedBytesPerSec).c_str());
+				}
+			}
+
+			// Status / error description
+			if (is_error && !j.errorMessage.empty())
+			{
+				ImGui::TextColored(ImVec4(1.0f, 0.55f, 0.55f, 1.0f), "%s", j.errorMessage.c_str());
+			}
+			else if (!j.statusMessage.empty())
+			{
+				ImGui::TextColored(MulAlpha(UIPrimaryTextColor, 0.78f), "%s", j.statusMessage.c_str());
+			}
+
+			// Controls row
+			if (is_active)
+			{
+				const float action_btn_w = LayoutScale(125.0f);
+				const float buttons_w = action_btn_w * 2.0f + style.ItemSpacing.x * 2.0f + LayoutScale(8.0f);
+				const float bar_w = std::max(LayoutScale(120.0f), ImGui::GetContentRegionAvail().x - buttons_w);
+
+				ImGui::PushStyleColor(ImGuiCol_PlotHistogram,
+					is_paused ? ImVec4(0.90f, 0.64f, 0.12f, 1.0f) : UISecondaryStrongColor);
+				ImGui::ProgressBar(std::clamp(j.progress, 0.0f, 1.0f), ImVec2(bar_w, btn_h), "");
+				ImGui::PopStyleColor();
+
+				ImGui::SameLine();
+				if (is_paused)
+				{
+					if (ImGui::Button(FSUI_ICONSTR(ICON_FA_PLAY, "Retomar"), ImVec2(action_btn_w, btn_h)))
+						dl_mgr.ResumeCurrentDownload();
+				}
+				else
+				{
+					if (ImGui::Button(FSUI_ICONSTR(ICON_FA_PAUSE, "Pausar"), ImVec2(action_btn_w, btn_h)))
+						dl_mgr.PauseCurrentDownload();
+				}
+
+				ImGui::SameLine();
+				if (ImGui::Button(FSUI_ICONSTR(ICON_FA_XMARK, "Cancelar"), ImVec2(action_btn_w, btn_h)))
+					dl_mgr.CancelDownload(j.fileName);
+			}
+			else if (is_error)
+			{
+				if (ImGui::Button(FSUI_ICONSTR(ICON_FA_ARROW_ROTATE_RIGHT, "Tentar Novamente"), ImVec2(LayoutScale(175.0f), btn_h)))
+					dl_mgr.RetryDownload(j.fileName);
+				ImGui::SameLine();
+				if (ImGui::Button(FSUI_ICONSTR(ICON_FA_TRASH_CAN, "Remover"), ImVec2(LayoutScale(130.0f), btn_h)))
+					dl_mgr.RemoveJob(j.fileName);
+			}
+			else
+			{
+				if (ImGui::Button(is_queued ? FSUI_ICONSTR(ICON_FA_XMARK, "Remover da Fila") : FSUI_ICONSTR(ICON_FA_TRASH_CAN, "Remover"),
+						ImVec2(LayoutScale(165.0f), btn_h)))
+				{
+					dl_mgr.RemoveJob(j.fileName);
+				}
+			}
+
+			ImGui::PopFont();
+			ImGui::EndGroup();
+		}
+		ImGui::EndChild();
+		ImGui::PopStyleVar();
+		ImGui::PopStyleColor();
+		ImGui::Spacing();
+		ImGui::PopID();
+	}
+
+	ImGui::EndChild();
+	EndFullscreenWindow();
+}
+
 void FullscreenUI::DrawGameListWindow()
 {
+	s_cleared_search_this_frame = false;
+
 	auto game_list_lock = GameList::GetLock();
 	PopulateGameListEntryList();
 
@@ -3506,147 +3855,121 @@ void FullscreenUI::DrawGameListWindow()
 	const ImVec2 heading_size =
 		ImVec2(io.DisplaySize.x, LayoutScale(LAYOUT_MENU_BUTTON_HEIGHT_NO_SUMMARY) +
 									 (LayoutScale(LAYOUT_MENU_BUTTON_Y_PADDING) * 2.0f) + LayoutScale(2.0f));
+	const float legend_height = LayoutScale(32.0f);
 
 	const float bg_alpha = VMManager::HasValidVM() ? 0.90f : 1.0f;
+	const bool is_gamepad = IsGamepadInputSource();
+	const bool circleOK = io.ConfigNavSwapGamepadButtons;
+	const auto glyphs = GetGamepadGlyphs();
+
+	auto open_search_dialog = []() {
+		if (s_current_main_nav_tab == MainNavTab::Queue)
+			return;
+
+		const std::string& active_search = (s_current_main_nav_tab == MainNavTab::Catalog) ? s_catalog_search_query : s_saved_search_query;
+		OpenInputStringDialog(
+			FSUI_ICONSTR(ICON_FA_MAGNIFYING_GLASS, "Buscar Jogos"),
+			FSUI_STR("Digite o nome ou parte do título do jogo para filtrar:"),
+			std::string(),
+			FSUI_STR("Buscar"),
+			[](std::string query) {
+				if (s_current_main_nav_tab == MainNavTab::Catalog)
+					s_catalog_search_query = std::move(query);
+				else if (s_current_main_nav_tab == MainNavTab::Saved)
+					s_saved_search_query = std::move(query);
+			},
+			active_search);
+	};
+
+	auto& dl_mgr = RomDownloader::Manager::GetInstance();
+	const size_t queue_active_count = dl_mgr.GetActiveAndQueuedCount();
+	RomDownloader::Job active_job;
+	const bool has_active_job = dl_mgr.GetCurrentJob(&active_job);
 
 	if (BeginFullscreenWindow(ImVec2(0.0f, 0.0f), heading_size, "gamelist_view", MulAlpha(UIPrimaryColor, bg_alpha)))
 	{
 		const size_t downloaded_count = Catalog::Manager::GetInstance().GetDownloadedCount();
-		std::string saved_label = fmt::format(FSUI_FSTR("Salvos ({})"), downloaded_count);
+		const std::string saved_label = fmt::format(FSUI_FSTR("Salvos ({})"), downloaded_count);
+		const std::string queue_label = (queue_active_count > 0) ?
+			fmt::format(FSUI_FSTR("Fila ({})"), queue_active_count) :
+			FSUI_STR("Fila");
 
 		BeginNavBar();
 
-		if (NavButton(ICON_PF_BACKWARD, true, true))
+		const std::string back_btn = is_gamepad ? fmt::format("{} {}", ICON_PF_BACKWARD, glyphs.cancel(circleOK)) : ICON_PF_BACKWARD;
+		if (NavButton(back_btn.c_str(), true, true))
 			SwitchToLanding();
 
-		std::string cat_btn = IsGamepadInputSource() ?
-			fmt::format("{} {}", ICON_PF_LEFT_SHOULDER_LB, FSUI_STR("Catálogo")) :
-			FSUI_STR("Catálogo");
-		if (NavButton(cat_btn.c_str(), s_current_main_nav_tab == MainNavTab::Catalog, true))
+		if (NavButton(FSUI_CSTR("Catálogo"), s_current_main_nav_tab == MainNavTab::Catalog, true))
 		{
 			s_current_main_nav_tab = MainNavTab::Catalog;
 			QueueResetFocus(FocusResetType::WindowChanged);
 		}
 
-		std::string saved_btn = IsGamepadInputSource() ?
-			fmt::format("{} {}", saved_label, ICON_PF_RIGHT_SHOULDER_RB) :
-			saved_label;
-		if (NavButton(saved_btn.c_str(), s_current_main_nav_tab == MainNavTab::Saved, true))
+		if (NavButton(saved_label.c_str(), s_current_main_nav_tab == MainNavTab::Saved, true))
 		{
 			s_current_main_nav_tab = MainNavTab::Saved;
 			QueueResetFocus(FocusResetType::WindowChanged);
 		}
 
-		RomDownloader::Job active_job;
-		const bool has_active_job = RomDownloader::Manager::GetInstance().GetCurrentJob(&active_job);
-		const size_t queue_count = RomDownloader::Manager::GetInstance().GetQueueCount();
-
-		if (has_active_job || queue_count > 0)
+		if (NavButton(queue_label.c_str(), s_current_main_nav_tab == MainNavTab::Queue, true))
 		{
-			std::string dl_pill;
-			if (has_active_job)
-			{
-				const char* icon = active_job.IsPaused() ? ICON_FA_PAUSE : ICON_FA_CLOUD_ARROW_DOWN;
-				if (queue_count > 0)
-				{
-					dl_pill = fmt::format(FSUI_FSTR("{} {:.0f}% (+{})"), icon, active_job.progress * 100.0f, queue_count);
-				}
-				else
-				{
-					dl_pill = fmt::format(FSUI_FSTR("{} {:.0f}%"), icon, active_job.progress * 100.0f);
-				}
-			}
-			else
-			{
-				dl_pill = fmt::format(FSUI_FSTR("{} Na Fila ({})"), ICON_FA_CLOUD_ARROW_DOWN, queue_count);
-			}
-
-			if (NavButton(dl_pill.c_str(), true, true))
-			{
-				ImGuiFullscreen::ChoiceDialogOptions dl_opts;
-				if (has_active_job)
-				{
-					if (active_job.IsPaused())
-						dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_PLAY, "Retomar Download"), false);
-					else
-						dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_PAUSE, "Pausar Download"), false);
-
-					dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_XMARK, "Cancelar Download Atual"), false);
-				}
-
-				if (queue_count > 0)
-				{
-					dl_opts.emplace_back(fmt::format(FSUI_FSTR("Itens aguardando na fila: {}"), queue_count), false);
-				}
-
-				dl_opts.emplace_back(FSUI_ICONSTR(ICON_FA_SQUARE_XMARK, "Fechar"), false);
-
-				std::string dialog_title = has_active_job ?
-					fmt::format(FSUI_FSTR("Download: {} ({})"), active_job.title, active_job.statusMessage) :
-					fmt::format(FSUI_FSTR("Fila de Downloads ({} na espera)"), queue_count);
-
-				OpenChoiceDialog(dialog_title.c_str(), false, std::move(dl_opts),
-					[active_job, has_active_job](s32 idx, const std::string&, bool) {
-						if (has_active_job)
-						{
-							if (idx == 0)
-							{
-								if (active_job.IsPaused())
-									RomDownloader::Manager::GetInstance().ResumeCurrentDownload();
-								else
-									RomDownloader::Manager::GetInstance().PauseCurrentDownload();
-							}
-							else if (idx == 1)
-							{
-								RomDownloader::Manager::GetInstance().CancelDownload(active_job.fileName);
-								ShowToast(FSUI_ICONSTR(ICON_FA_XMARK, "Download"), FSUI_STR("Download cancelado."), 3.0f);
-							}
-						}
-						CloseChoiceDialog();
-					});
-			}
+			s_current_main_nav_tab = MainNavTab::Queue;
+			QueueResetFocus(FocusResetType::WindowChanged);
 		}
 
-		const std::string& active_search = (s_current_main_nav_tab == MainNavTab::Catalog) ? s_catalog_search_query : s_saved_search_query;
+		const std::string active_search = (s_current_main_nav_tab == MainNavTab::Catalog) ?
+			s_catalog_search_query :
+			((s_current_main_nav_tab == MainNavTab::Saved) ? s_saved_search_query : std::string());
 		if (!active_search.empty())
 		{
-			std::string filter_tag = fmt::format(FSUI_FSTR("{} \"{}\" {}"), ICON_FA_MAGNIFYING_GLASS, active_search, ICON_FA_XMARK);
+			std::string filter_tag = is_gamepad ?
+				fmt::format(FSUI_FSTR("{} \"{}\" {}"), ICON_FA_MAGNIFYING_GLASS, active_search, glyphs.west) :
+				fmt::format(FSUI_FSTR("{} \"{}\" {}"), ICON_FA_MAGNIFYING_GLASS, active_search, ICON_FA_XMARK);
 			if (NavButton(filter_tag.c_str(), true, true))
 			{
 				if (s_current_main_nav_tab == MainNavTab::Catalog)
 					s_catalog_search_query.clear();
-				else
+				else if (s_current_main_nav_tab == MainNavTab::Saved)
 					s_saved_search_query.clear();
 			}
 		}
 
-		static constexpr float ITEM_WIDTH = 25.0f;
-		RightAlignNavButtons(3, ITEM_WIDTH, LAYOUT_MENU_BUTTON_HEIGHT_NO_SUMMARY);
+		const std::string search_btn_lbl = is_gamepad ?
+			fmt::format("{} {} Buscar", ICON_FA_MAGNIFYING_GLASS, glyphs.north) :
+			fmt::format("{} Buscar", ICON_FA_MAGNIFYING_GLASS);
+		const std::string refresh_btn_lbl = is_gamepad ?
+			fmt::format("{} {} Atualizar", ICON_FA_ARROW_ROTATE_RIGHT, glyphs.lt) :
+			fmt::format("{} Atualizar", ICON_FA_ARROW_ROTATE_RIGHT);
+		const char* config_btn_lbl = ICON_FA_GEAR " Config.";
 
-		if (NavButton(ICON_FA_MAGNIFYING_GLASS, !active_search.empty(), true, ITEM_WIDTH, LAYOUT_MENU_BUTTON_HEIGHT_NO_SUMMARY))
+		const ImGuiStyle& nav_style = ImGui::GetStyle();
+		auto calc_nav_w = [&nav_style](const char* text) -> float {
+			const ImVec2 tsz = g_large_font.first->CalcTextSizeA(g_large_font.second, std::numeric_limits<float>::max(), 0.0f, text);
+			return tsz.x + nav_style.FramePadding.x * 2.0f + nav_style.FrameBorderSize + nav_style.ItemSpacing.x;
+		};
+		const bool show_search_btn = (s_current_main_nav_tab != MainNavTab::Queue);
+		const float right_total_w = (show_search_btn ? calc_nav_w(search_btn_lbl.c_str()) : 0.0f) +
+									calc_nav_w(refresh_btn_lbl.c_str()) + calc_nav_w(config_btn_lbl);
+		ImGuiWindow* nav_window = ImGui::GetCurrentWindow();
+		const float right_x = std::max(
+			ImGui::GetCursorPosX() + LayoutScale(8.0f),
+			nav_window->InnerClipRect.Max.x - right_total_w - nav_style.FramePadding.x);
+		ImGui::SetCursorPosX(right_x);
+
+		if (show_search_btn && NavButton(search_btn_lbl.c_str(), !active_search.empty(), true, -1.0f, LAYOUT_MENU_BUTTON_HEIGHT_NO_SUMMARY))
 		{
-			OpenInputStringDialog(
-				FSUI_ICONSTR(ICON_FA_MAGNIFYING_GLASS, "Buscar Jogos"),
-				FSUI_STR("Digite o nome ou parte do título do jogo para filtrar:"),
-				std::string(),
-				FSUI_STR("Buscar"),
-				[](std::string query) {
-					if (s_current_main_nav_tab == MainNavTab::Catalog)
-						s_catalog_search_query = std::move(query);
-					else
-						s_saved_search_query = std::move(query);
-				},
-				active_search);
+			open_search_dialog();
 		}
 
-		if (NavButton(ICON_FA_ARROW_ROTATE_RIGHT, false, true, ITEM_WIDTH, LAYOUT_MENU_BUTTON_HEIGHT_NO_SUMMARY))
+		if (NavButton(refresh_btn_lbl.c_str(), false, true, -1.0f, LAYOUT_MENU_BUTTON_HEIGHT_NO_SUMMARY))
 		{
 			ShowToast(std::string(), FSUI_STR("Atualizando biblioteca e pastas de ROMs..."), 3.0f);
 			Catalog::Manager::GetInstance().RescanLocalRoms();
 			Host::RefreshGameListAsync(false);
 		}
 
-		if (NavButton(ICON_FA_GEAR, false, true, ITEM_WIDTH, LAYOUT_MENU_BUTTON_HEIGHT_NO_SUMMARY))
+		if (NavButton(config_btn_lbl, false, true, -1.0f, LAYOUT_MENU_BUTTON_HEIGHT_NO_SUMMARY))
 		{
 			s_current_main_window = MainWindowType::GameListSettings;
 			QueueResetFocus(FocusResetType::WindowChanged);
@@ -3657,53 +3980,243 @@ void FullscreenUI::DrawGameListWindow()
 
 	EndFullscreenWindow();
 
-	if (ImGui::IsKeyPressed(ImGuiKey_GamepadL1, false) || ImGui::IsKeyPressed(ImGuiKey_Q, false))
+	// Control hint legend bar directly below the header (similar to Xenia-UWP) so lay users always see what each button does.
+	if (BeginFullscreenWindow(ImVec2(0.0f, heading_size.y), ImVec2(io.DisplaySize.x, legend_height),
+			"gamelist_legend", MulAlpha(UIPrimaryDarkColor, bg_alpha), 0.0f, ImVec2(0.0f, 0.0f),
+			ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoInputs))
 	{
-		s_current_main_nav_tab = MainNavTab::Catalog;
-		QueueResetFocus(FocusResetType::WindowChanged);
-	}
-	else if (ImGui::IsKeyPressed(ImGuiKey_GamepadR1, false) || ImGui::IsKeyPressed(ImGuiKey_E, false))
-	{
-		s_current_main_nav_tab = MainNavTab::Saved;
-		QueueResetFocus(FocusResetType::WindowChanged);
-	}
-	else if (ImGui::IsKeyPressed(ImGuiKey_NavGamepadMenu, false) || ImGui::IsKeyPressed(ImGuiKey_F1, false) || ImGui::IsKeyPressed(ImGuiKey_Y, false))
-	{
-		const std::string& active_search = (s_current_main_nav_tab == MainNavTab::Catalog) ? s_catalog_search_query : s_saved_search_query;
-		OpenInputStringDialog(
-			FSUI_ICONSTR(ICON_FA_MAGNIFYING_GLASS, "Buscar Jogos"),
-			FSUI_STR("Digite o nome ou parte do título do jogo para filtrar:"),
-			std::string(),
-			FSUI_STR("Buscar"),
-			[](std::string query) {
-				if (s_current_main_nav_tab == MainNavTab::Catalog)
-					s_catalog_search_query = std::move(query);
+		const std::string active_search = (s_current_main_nav_tab == MainNavTab::Catalog) ?
+			s_catalog_search_query :
+			((s_current_main_nav_tab == MainNavTab::Saved) ? s_saved_search_query : std::string());
+		std::string legend_text;
+		if (is_gamepad)
+		{
+			if (s_current_main_nav_tab == MainNavTab::Catalog)
+			{
+				if (!active_search.empty())
+				{
+					legend_text = fmt::format(
+						"{} Navegar   |   {} Baixar / Jogar   |   {} Limpar Busca   |   {} Buscar   |   {} Trocar Aba   |   {} Menu",
+						glyphs.dpad, glyphs.confirm(circleOK), glyphs.west, glyphs.north, glyphs.lb_rb, glyphs.cancel(circleOK));
+				}
 				else
-					s_saved_search_query = std::move(query);
-			},
-			active_search);
+				{
+					legend_text = fmt::format(
+						"{} Navegar   |   {} Baixar / Jogar   |   {} Buscar   |   {} Trocar Aba   |   {} Atualizar   |   {} Opções   |   {} Menu",
+						glyphs.dpad, glyphs.confirm(circleOK), glyphs.north, glyphs.lb_rb, glyphs.lt, glyphs.start, glyphs.cancel(circleOK));
+				}
+			}
+			else if (s_current_main_nav_tab == MainNavTab::Saved)
+			{
+				if (!active_search.empty())
+				{
+					legend_text = fmt::format(
+						"{} Navegar   |   {} Jogar Agora   |   {} Opções / Excluir   |   {} Limpar Busca   |   {} Buscar   |   {} Trocar Aba",
+						glyphs.dpad, glyphs.confirm(circleOK), glyphs.start, glyphs.west, glyphs.north, glyphs.lb_rb);
+				}
+				else
+				{
+					legend_text = fmt::format(
+						"{} Navegar   |   {} Jogar Agora   |   {} / {} Opções ou Excluir   |   {} Buscar   |   {} Trocar Aba   |   {} Menu",
+						glyphs.dpad, glyphs.confirm(circleOK), glyphs.west, glyphs.start, glyphs.north, glyphs.lb_rb, glyphs.cancel(circleOK));
+				}
+			}
+			else
+			{
+				legend_text = fmt::format(
+					"{} Navegar   |   {} Selecionar   |   {} Trocar Aba   |   {} Atualizar   |   {} Menu",
+					glyphs.dpad, glyphs.confirm(circleOK), glyphs.lb_rb, glyphs.lt, glyphs.cancel(circleOK));
+			}
+		}
+		else
+		{
+			if (s_current_main_nav_tab == MainNavTab::Queue)
+				legend_text = "[Setas] Navegar   |   [Enter] Selecionar   |   [Q / E] Trocar Aba   |   [F5] Atualizar   |   [Esc] Menu";
+			else
+				legend_text = "[Setas] Navegar   |   [Enter] Selecionar / Jogar   |   [Y] Buscar   |   [Backspace] Limpar Busca   |   [Q / E] Trocar Aba   |   [F5] Atualizar   |   [Esc] Menu";
+		}
+
+		ImGui::PushFont(g_medium_font.first, g_medium_font.second);
+		ImGui::PushStyleColor(ImGuiCol_Text, UIPrimaryTextColor);
+		const ImVec2 tsz = ImGui::CalcTextSize(legend_text.c_str());
+		const float pos_x = std::max(LayoutScale(12.0f), (io.DisplaySize.x - tsz.x) * 0.5f);
+		const float pos_y = std::max(0.0f, (legend_height - tsz.y) * 0.5f);
+		ImGui::SetCursorPos(ImVec2(pos_x, pos_y));
+		ImGui::TextUnformatted(legend_text.c_str());
+		ImGui::PopStyleColor();
+		ImGui::PopFont();
 	}
-	else if (ImGui::IsKeyPressed(ImGuiKey_NavGamepadContextMenu, false) || ImGui::IsKeyPressed(ImGuiKey_Backspace, false))
+	EndFullscreenWindow();
+
+	// Active download progress banner (visible outside the Fila tab, matching Xenia-UWP)
+	float dl_banner_height = 0.0f;
+	if (s_current_main_nav_tab != MainNavTab::Queue && has_active_job)
 	{
-		if (s_current_main_nav_tab == MainNavTab::Catalog && !s_catalog_search_query.empty())
-			s_catalog_search_query.clear();
-		else if (s_current_main_nav_tab == MainNavTab::Saved && !s_saved_search_query.empty())
-			s_saved_search_query.clear();
-	}
-	else if (ImGui::IsKeyPressed(ImGuiKey_GamepadL2, false) || ImGui::IsKeyPressed(ImGuiKey_F5, false))
-	{
-		ShowToast(std::string(), FSUI_STR("Atualizando biblioteca e pastas de ROMs..."), 4.0f);
-		Catalog::Manager::GetInstance().RescanLocalRoms();
-		Host::RefreshGameListAsync(false);
+		const float pad_y = LayoutScale(8.0f);
+		const float line_h = GetLineHeight(g_medium_font);
+		const float ctrl_h = LayoutScale(28.0f);
+		const float spacing_y = LayoutScale(6.0f);
+		dl_banner_height = (pad_y * 2.0f) + line_h + spacing_y + ctrl_h;
+
+		if (BeginFullscreenWindow(ImVec2(0.0f, heading_size.y + legend_height), ImVec2(io.DisplaySize.x, dl_banner_height),
+				"gamelist_dl_banner", MulAlpha(UISecondaryWeakColor, bg_alpha), 0.0f, ImVec2(14.0f, 8.0f),
+				ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoNavFocus))
+		{
+			ImGui::PushFont(g_medium_font.first, g_medium_font.second);
+
+			const float pct = std::clamp(active_job.progress, 0.0f, 1.0f) * 100.0f;
+			const std::string speed = FormatDownloadSpeed(active_job.speedBytesPerSec);
+			const size_t remaining = queue_active_count > 1 ? queue_active_count - 1 : 0;
+			const char* prefix = active_job.IsPaused() ? "Pausado" : "Baixando";
+			if (remaining > 0)
+			{
+				ImGui::Text("%s: %s — %.1f%% (%s) [%s]  (+%zu na fila)",
+					prefix, active_job.title.c_str(), pct, speed.c_str(),
+					active_job.statusMessage.c_str(), remaining);
+			}
+			else
+			{
+				ImGui::Text("%s: %s — %.1f%% (%s) [%s]",
+					prefix, active_job.title.c_str(), pct, speed.c_str(),
+					active_job.statusMessage.c_str());
+			}
+
+			const ImGuiStyle& bstyle = ImGui::GetStyle();
+			const float btn_w = LayoutScale(118.0f);
+			const float reserve_w = 3.0f * btn_w + 3.0f * bstyle.ItemSpacing.x + LayoutScale(4.0f);
+			const float bar_w = std::max(LayoutScale(120.0f), ImGui::GetContentRegionAvail().x - reserve_w);
+
+			ImGui::PushStyleColor(ImGuiCol_PlotHistogram,
+				active_job.IsPaused() ? ImVec4(0.90f, 0.64f, 0.12f, 1.0f) : UISecondaryStrongColor);
+			ImGui::ProgressBar(std::clamp(active_job.progress, 0.0f, 1.0f), ImVec2(bar_w, ctrl_h), "");
+			ImGui::PopStyleColor();
+
+			ImGui::SameLine();
+			if (active_job.IsPaused())
+			{
+				if (ImGui::Button(FSUI_ICONSTR(ICON_FA_PLAY, "Retomar"), ImVec2(btn_w, ctrl_h)))
+					dl_mgr.ResumeCurrentDownload();
+			}
+			else
+			{
+				if (ImGui::Button(FSUI_ICONSTR(ICON_FA_PAUSE, "Pausar"), ImVec2(btn_w, ctrl_h)))
+					dl_mgr.PauseCurrentDownload();
+			}
+
+			ImGui::SameLine();
+			if (ImGui::Button(FSUI_ICONSTR(ICON_FA_XMARK, "Cancelar"), ImVec2(btn_w, ctrl_h)))
+				dl_mgr.CancelDownload(active_job.fileName);
+
+			ImGui::SameLine();
+			if (ImGui::Button(FSUI_ICONSTR(ICON_FA_LIST, "Ver Fila"), ImVec2(btn_w, ctrl_h)))
+			{
+				s_current_main_nav_tab = MainNavTab::Queue;
+				QueueResetFocus(FocusResetType::WindowChanged);
+			}
+
+			ImGui::PopFont();
+		}
+		EndFullscreenWindow();
 	}
 
+	if (!AreAnyDialogsOpen())
+	{
+		constexpr u8 tab_count = static_cast<u8>(MainNavTab::Count);
+		if (ImGui::IsKeyPressed(ImGuiKey_GamepadL1, false) || ImGui::IsKeyPressed(ImGuiKey_Q, false))
+		{
+			s_current_main_nav_tab = static_cast<MainNavTab>((static_cast<u8>(s_current_main_nav_tab) + tab_count - 1) % tab_count);
+			QueueResetFocus(FocusResetType::WindowChanged);
+		}
+		else if (ImGui::IsKeyPressed(ImGuiKey_GamepadR1, false) || ImGui::IsKeyPressed(ImGuiKey_E, false))
+		{
+			s_current_main_nav_tab = static_cast<MainNavTab>((static_cast<u8>(s_current_main_nav_tab) + 1) % tab_count);
+			QueueResetFocus(FocusResetType::WindowChanged);
+		}
+		else if (s_current_main_nav_tab != MainNavTab::Queue &&
+				 (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceUp, false) || ImGui::IsKeyPressed(ImGuiKey_F1, false) || ImGui::IsKeyPressed(ImGuiKey_Y, false)))
+		{
+			open_search_dialog();
+		}
+		else if (ImGui::IsKeyPressed(ImGuiKey_GamepadFaceLeft, false) || ImGui::IsKeyPressed(ImGuiKey_Backspace, false))
+		{
+			if (s_current_main_nav_tab == MainNavTab::Catalog && !s_catalog_search_query.empty())
+			{
+				s_catalog_search_query.clear();
+				s_cleared_search_this_frame = true;
+			}
+			else if (s_current_main_nav_tab == MainNavTab::Saved && !s_saved_search_query.empty())
+			{
+				s_saved_search_query.clear();
+				s_cleared_search_this_frame = true;
+			}
+		}
+		else if (ImGui::IsKeyPressed(ImGuiKey_GamepadL2, false) || ImGui::IsKeyPressed(ImGuiKey_F5, false))
+		{
+			ShowToast(std::string(), FSUI_STR("Atualizando biblioteca e pastas de ROMs..."), 4.0f);
+			Catalog::Manager::GetInstance().RescanLocalRoms();
+			Host::RefreshGameListAsync(false);
+		}
+		else if ((s_current_main_nav_tab == MainNavTab::Catalog || s_current_main_nav_tab == MainNavTab::Queue) &&
+				 ImGui::IsKeyPressed(ImGuiKey_GamepadStart, false))
+		{
+			const bool has_dl = queue_active_count > 0;
+
+			ImGuiFullscreen::ChoiceDialogOptions cat_opts;
+			if (has_dl && s_current_main_nav_tab != MainNavTab::Queue)
+				cat_opts.emplace_back(FSUI_ICONSTR(ICON_FA_CLOUD_ARROW_DOWN, "Ver Fila de Downloads"), false);
+			cat_opts.emplace_back(FSUI_ICONSTR(ICON_FA_ARROW_ROTATE_RIGHT, "Atualizar Lista de Jogos"), false);
+			cat_opts.emplace_back(FSUI_ICONSTR(ICON_FA_FOLDER_OPEN, "Configurações de Pastas e Lista"), false);
+			cat_opts.emplace_back(FSUI_ICONSTR(ICON_FA_SLIDERS, "Configurações do Emulador"), false);
+			cat_opts.emplace_back(FSUI_ICONSTR(ICON_FA_HOUSE, "Menu Inicial"), false);
+			cat_opts.emplace_back(FSUI_ICONSTR(ICON_FA_SQUARE_XMARK, "Fechar (B)"), false);
+
+			const bool show_queue_opt = has_dl && s_current_main_nav_tab != MainNavTab::Queue;
+			OpenChoiceDialog(FSUI_ICONSTR(ICON_FA_GEAR, "Opções"), false, std::move(cat_opts),
+				[show_queue_opt](s32 idx, const std::string&, bool) {
+					CloseChoiceDialog();
+					if (idx < 0)
+						return;
+
+					s32 opt = 0;
+					if (show_queue_opt && idx == opt++)
+					{
+						s_current_main_nav_tab = MainNavTab::Queue;
+						QueueResetFocus(FocusResetType::WindowChanged);
+					}
+					else if (idx == opt++)
+					{
+						ShowToast(std::string(), FSUI_STR("Atualizando biblioteca e pastas de ROMs..."), 4.0f);
+						Catalog::Manager::GetInstance().RescanLocalRoms();
+						Host::RefreshGameListAsync(false);
+					}
+					else if (idx == opt++)
+					{
+						s_current_main_window = MainWindowType::GameListSettings;
+						QueueResetFocus(FocusResetType::WindowChanged);
+					}
+					else if (idx == opt++)
+					{
+						SwitchToSettings();
+					}
+					else if (idx == opt++)
+					{
+						SwitchToLanding();
+					}
+				});
+		}
+	}
+
+	const ImVec2 grid_top(heading_size.x, heading_size.y + legend_height + dl_banner_height);
 	switch (s_current_main_nav_tab)
 	{
 		case MainNavTab::Catalog:
-			DrawCatalogGrid(heading_size);
+			DrawCatalogGrid(grid_top);
 			break;
 		case MainNavTab::Saved:
-			DrawSavedGrid(heading_size);
+			DrawSavedGrid(grid_top);
+			break;
+		case MainNavTab::Queue:
+			DrawQueueView(grid_top);
 			break;
 		default:
 			break;
@@ -3720,45 +4233,70 @@ void FullscreenUI::DrawGameListWindow()
 		ImGui::PopStyleColor();
 	}
 
-	if (IsGamepadInputSource())
+	if (is_gamepad)
 	{
-		const bool circleOK = ImGui::GetIO().ConfigNavSwapGamepadButtons;
-		const auto glyphs = GetGamepadGlyphs();
-		const std::string_view action_text = (s_current_main_nav_tab == MainNavTab::Saved) ? FSUI_VSTR("Jogar") : FSUI_VSTR("Selecionar / Baixar");
-		const std::string& active_search = (s_current_main_nav_tab == MainNavTab::Catalog) ? s_catalog_search_query : s_saved_search_query;
-
-		if (!active_search.empty())
+		if (s_current_main_nav_tab == MainNavTab::Queue)
 		{
 			SetFullscreenFooterText(std::array{
 				std::make_pair(glyphs.dpad, FSUI_VSTR("Navegar")),
-				std::make_pair(glyphs.confirm(circleOK), action_text),
+				std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Selecionar")),
+				std::make_pair(glyphs.lb_rb, FSUI_VSTR("Trocar Aba")),
+				std::make_pair(glyphs.lt, FSUI_VSTR("Atualizar")),
+				std::make_pair(glyphs.start, FSUI_VSTR("Opções")),
 				std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Voltar")),
-				std::make_pair(glyphs.west, FSUI_VSTR("Limpar Busca")),
-				std::make_pair(glyphs.north, FSUI_VSTR("Buscar")),
-				std::make_pair(ICON_PF_LEFT_SHOULDER_LB ICON_PF_RIGHT_SHOULDER_RB, FSUI_VSTR("Mudar Aba")),
 			});
 		}
 		else
 		{
-			SetFullscreenFooterText(std::array{
-				std::make_pair(glyphs.dpad, FSUI_VSTR("Navegar")),
-				std::make_pair(glyphs.confirm(circleOK), action_text),
-				std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Voltar")),
-				std::make_pair(glyphs.north, FSUI_VSTR("Buscar")),
-				std::make_pair(ICON_PF_LEFT_SHOULDER_LB ICON_PF_RIGHT_SHOULDER_RB, FSUI_VSTR("Mudar Aba")),
-				std::make_pair(glyphs.start, FSUI_VSTR("Opções")),
-			});
+			const std::string_view action_text = (s_current_main_nav_tab == MainNavTab::Saved) ? FSUI_VSTR("Jogar") : FSUI_VSTR("Selecionar / Baixar");
+			const std::string& active_search = (s_current_main_nav_tab == MainNavTab::Catalog) ? s_catalog_search_query : s_saved_search_query;
+
+			if (!active_search.empty())
+			{
+				SetFullscreenFooterText(std::array{
+					std::make_pair(glyphs.dpad, FSUI_VSTR("Navegar")),
+					std::make_pair(glyphs.confirm(circleOK), action_text),
+					std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Voltar")),
+					std::make_pair(glyphs.west, FSUI_VSTR("Limpar Busca")),
+					std::make_pair(glyphs.north, FSUI_VSTR("Buscar")),
+					std::make_pair(glyphs.lb_rb, FSUI_VSTR("Trocar Aba")),
+				});
+			}
+			else if (s_current_main_nav_tab == MainNavTab::Saved)
+			{
+				SetFullscreenFooterText(std::array{
+					std::make_pair(glyphs.dpad, FSUI_VSTR("Navegar")),
+					std::make_pair(glyphs.confirm(circleOK), action_text),
+					std::make_pair(glyphs.west, FSUI_VSTR("Opções / Excluir")),
+					std::make_pair(glyphs.start, FSUI_VSTR("Opções / Excluir")),
+					std::make_pair(glyphs.north, FSUI_VSTR("Buscar")),
+					std::make_pair(glyphs.lb_rb, FSUI_VSTR("Trocar Aba")),
+					std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Voltar")),
+				});
+			}
+			else
+			{
+				SetFullscreenFooterText(std::array{
+					std::make_pair(glyphs.dpad, FSUI_VSTR("Navegar")),
+					std::make_pair(glyphs.confirm(circleOK), action_text),
+					std::make_pair(glyphs.north, FSUI_VSTR("Buscar")),
+					std::make_pair(glyphs.lb_rb, FSUI_VSTR("Trocar Aba")),
+					std::make_pair(glyphs.lt, FSUI_VSTR("Atualizar")),
+					std::make_pair(glyphs.start, FSUI_VSTR("Opções")),
+					std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Voltar")),
+				});
+			}
 		}
 	}
 	else
 	{
 		SetFullscreenFooterText(std::array{
-			std::make_pair(ICON_PF_ARROW_UP ICON_PF_ARROW_DOWN ICON_PF_ARROW_LEFT ICON_PF_ARROW_RIGHT, FSUI_VSTR("Navegar")),
-			std::make_pair(ICON_PF_ENTER, FSUI_VSTR("Confirmar")),
-			std::make_pair(ICON_PF_ESC, FSUI_VSTR("Voltar")),
-			std::make_pair(ICON_PF_KEY_Y, FSUI_VSTR("Buscar")),
-			std::make_pair(ICON_PF_KEY_Q ICON_PF_KEY_E, FSUI_VSTR("Mudar Aba")),
-			std::make_pair(ICON_PF_F5, FSUI_VSTR("Atualizar")),
+			std::make_pair("[Setas]", FSUI_VSTR("Navegar")),
+			std::make_pair("[Enter]", FSUI_VSTR("Confirmar")),
+			std::make_pair("[Esc]", FSUI_VSTR("Voltar")),
+			std::make_pair("[Y]", FSUI_VSTR("Buscar")),
+			std::make_pair("[Q / E]", FSUI_VSTR("Trocar Aba")),
+			std::make_pair("[F5]", FSUI_VSTR("Atualizar")),
 		});
 	}
 }

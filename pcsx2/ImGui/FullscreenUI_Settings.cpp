@@ -2100,26 +2100,26 @@ void FullscreenUI::DrawSettingsWindow()
 		const char* select_icon =
 			s_replace_settings_select_with_open_keyboard ? GetOpenKeyboardButtonIcon() : glyphs.confirm(circleOK);
 		const std::string_view select_text =
-			s_replace_settings_select_with_open_keyboard ? FSUI_VSTR("Open Keyboard") : FSUI_VSTR("Select");
+			s_replace_settings_select_with_open_keyboard ? FSUI_VSTR("Abrir Teclado") : FSUI_VSTR("Selecionar");
 #endif
 		SetFullscreenFooterText(std::array{
-			std::make_pair(glyphs.dpad_lr, FSUI_VSTR("Change Page")),
-			std::make_pair(glyphs.dpad_ud, FSUI_VSTR("Navigate")),
+			std::make_pair(glyphs.dpad_lr, FSUI_VSTR("Mudar Aba")),
+			std::make_pair(glyphs.dpad_ud, FSUI_VSTR("Navegar")),
 #if !defined(WINRT_XBOX)
-			std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Select")),
+			std::make_pair(glyphs.confirm(circleOK), FSUI_VSTR("Selecionar")),
 #else
 			std::make_pair(select_icon, select_text),
 #endif
-			std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Back")),
+			std::make_pair(glyphs.cancel(circleOK), FSUI_VSTR("Voltar")),
 		});
 	}
 	else
 	{
 		SetFullscreenFooterText(std::array{
-			std::make_pair(ICON_PF_ARROW_LEFT ICON_PF_ARROW_RIGHT, FSUI_VSTR("Change Page")),
-			std::make_pair(ICON_PF_ARROW_UP ICON_PF_ARROW_DOWN, FSUI_VSTR("Navigate")),
-			std::make_pair(ICON_PF_ENTER, FSUI_VSTR("Select")),
-			std::make_pair(ICON_PF_ESC, FSUI_VSTR("Back")),
+			std::make_pair("[Esq / Dir]", FSUI_VSTR("Mudar Aba")),
+			std::make_pair("[Cima / Baixo]", FSUI_VSTR("Navegar")),
+			std::make_pair("[Enter]", FSUI_VSTR("Selecionar")),
+			std::make_pair("[Esc]", FSUI_VSTR("Voltar")),
 		});
 	}
 }

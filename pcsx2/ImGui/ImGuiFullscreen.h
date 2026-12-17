@@ -179,6 +179,8 @@ namespace ImGuiFullscreen
 		const char* dpad_ud;
 		const char* select;
 		const char* start;
+		const char* lb_rb;
+		const char* lt;
 
 		const char* confirm(bool circleOK) const { return circleOK ? east : south; }
 		const char* cancel(bool circleOK) const { return circleOK ? south : east; }

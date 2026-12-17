@@ -377,13 +377,14 @@ namespace FullscreenUI
 	inline std::vector<const GameList::Entry*> s_last_unsorted_entries;
 
 	//////////////////////////////////////////////////////////////////////////
-	// 2-Tab Navigation (Catálogo & Salvos)
+	// 3-Tab Navigation (Catálogo, Salvos & Fila)
 	//////////////////////////////////////////////////////////////////////////
 	enum class MainNavTab : u8
 	{
 		Catalog = 0,
 		Saved = 1,
-		Count = 2
+		Queue = 2,
+		Count = 3
 	};
 
 	inline MainNavTab s_current_main_nav_tab = MainNavTab::Catalog;
@@ -392,6 +393,7 @@ namespace FullscreenUI
 
 	void DrawCatalogGrid(const ImVec2& heading_size);
 	void DrawSavedGrid(const ImVec2& heading_size);
+	void DrawQueueView(const ImVec2& heading_size);
 	void DrawCatalogCover(const Catalog::Group& group, ImDrawList* draw_list, const ImVec2& min, const ImVec2& max);
 	void DrawCatalogCardBadges(const Catalog::Group& group, ImDrawList* draw_list, const ImVec2& min, const ImVec2& max);
 	void DrawSavedEntryCover(const Catalog::Entry& entry, ImDrawList* draw_list, const ImVec2& min, const ImVec2& max);
