@@ -5049,11 +5049,13 @@ void FullscreenUI::ResetControllerSettings()
 		[](bool result) {
 			if (result)
 			{
+				auto lock = Host::GetSettingsLock();
 				SettingsInterface* dsi = GetEditingSettingsInterface();
 
 				Pad::SetDefaultControllerConfig(*dsi);
 				Pad::SetDefaultHotkeyConfig(*dsi);
 				USB::SetDefaultConfiguration(dsi);
+				SetSettingsChanged(dsi);
 				ShowToast(ICON_FA_CIRCLE_CHECK, FSUI_STR("Controller settings reset to default."));
 			}
 		});
