@@ -57,7 +57,7 @@ motor em 2026-12-17 e preenchido na instalacao (AI-assisted); versione junto com
   da lane com outro `Identity.Name` (ex.: `XBSX2.<Bug>Test`), assinar com `pcsx2-uwp\pcsx2-uwp_TemporaryKey.pfx` e
   instalar (o Modo Desenvolvedor do Windows esta desligado: pasta solta nao registra). Modelo pronto nas secoes
   "Resultado do teste" de `docs/bugs/testado/xbsx2-reset-settings-do-controle-nao-salva-nem-aplica_2026-12-16/` e
-  `docs/bugs/aberto/xbsx2-controle-morto-dentro-do-jogo-pad1-sem-vinculos-no-primeiro-boot_2026-12-16/`.
+  `docs/bugs/testado/xbsx2-controle-morto-dentro-do-jogo-pad1-sem-vinculos-no-primeiro-boot_2026-12-16/`.
 - Dados do app de teste: `%LOCALAPPDATA%\Packages\<familia do pacote de teste>\LocalState` (`inis\PCSX2.ini` etc.).
 - Nunca: desinstalar ou limpar os dados do XBSX2 do dono; usar BIOS/jogo que nao esteja ja na maquina; publicar.
 - Ao fim, desinstalar so o pacote de teste que a sessao instalou.

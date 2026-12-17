@@ -1,3 +1,6 @@
+---
+movido_por: Luis Tiago - 2026-12-17 - "quando eu pedi para instalar o pipeline neste projeto convem mover os bugs já feitos para a pasta correta, convem montar toda estrutura utilizada por ele"
+---
 # Bug: qualquer falha de download do catálogo aparece como "Servidores de download indisponíveis", sem a causa e sem nova tentativa
 
 - **Detectado em:** 2026-12-16 22:46 (chamado #612 do painel, sessão `99441394643140@lid`)
@@ -5,6 +8,7 @@
 - **Classe:** diagnóstico + falha funcional
 - **Severidade:** média. O aviso fez o cliente trocar o download na TV por 25 min de download e extração no PC, sem chegar a um jogo.
 - **Complexidade:** baixa para a mensagem; média para a nova tentativa automática
+- **Estado:** corrigido (commit `696ec31da`) e testado no Windows; ainda não publicado nem confirmado num console.
 - **Reincidência:** primeira vez. Nas conversas de suporte só o #612 cita "servidores indisponíveis" no XBSX2 (consulta abaixo).
 - **Investigação aprofundada:** 2026-12-17 (seções "Investigação de 2026-12-17" em diante)
 
@@ -104,7 +108,7 @@ Referência: `retrobatnew/source/docs/funcionamentos/superficie-de-usuario.md` �
 - **T4 — mensagens no padrão do retrobatnew** (`ProcessJob`, `PerformStreamingDownload`). Toast e aba Fila com a frase única para falha de rede/servidor/link (inclusive "nenhuma fonte compatível"); falta de espaço e erro de gravação com texto próprio **no toast** (hoje só no log); rename que falha com texto de leigo; motivo técnico numa linha do log. Prova: os casos acima no teste local, conferindo o texto de `errorMessage` e o do toast.
 - **Substitui a T3 antiga** ("dizer para tentar de novo pela aba Fila"): o padrão do retrobatnew manda "tente novamente mais tarde", e a aba Fila já tem o botão "Tentar Novamente".
 
-## Implementação (2026-12-17) — T1 a T4 feitas, fora de commit
+## Implementação (2026-12-17) — T1 a T4 feitas (commit `696ec31da`)
 
 - `RomDownloader.h`: `Job::technicalError` (só log) e `Manager::AttemptResult` (`Completed`, `Paused`, `Stopped`, `Retryable`, `Fatal`); `PerformStreamingDownload` devolve `AttemptResult`.
 - `RomDownloader.cpp::ProcessJob`: laço de tentativas por fonte (esperas 2/5/10/20 s, desiste após 5 seguidas sem crescer o `.part`); pausa espera fora da conexão e reconecta pelo `.part`; `fail_with_toast` mostra `"<jogo>: <motivo>"` e grava `RomDownloader: motivo tecnico da falha final de '<arquivo>': <detalhe>` no log.
@@ -113,7 +117,7 @@ Referência: `retrobatnew/source/docs/funcionamentos/superficie-de-usuario.md` �
 
 ### Provas
 
-Teste: `tests/romdownloader/` — `build.bat <pasta de saída>` compila o `pcsx2/RomDownloader.cpp` real com os stubs de `stubs/` e o `common.lib`/`fmt.lib` do build "Release AVX2"; `python run_tests.py <harness.exe> <pasta>` sobe `fault_server.py` e roda os cenários. Resultado em 2026-12-17: **8 de 8 passaram**.
+Teste: `tests/romdownloader/` — `build.bat <pasta de saída>` compila o `pcsx2/RomDownloader.cpp` real com os stubs de `stubs/` e o `common.lib`/`fmt.lib` do build "Release AVX2"; `python run_tests.py <harness.exe> <pasta>` sobe `fault_server.py` e roda os cenários. Resultado em 2026-12-17: **8 de 8 passaram**; repetido no mesmo dia sobre um build limpo do código commitado (Series e One compilam): 8 de 8.
 
 | Cenário | Pedidos ao servidor | Resultado |
 |---|---|---|

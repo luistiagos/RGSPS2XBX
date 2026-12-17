@@ -1,3 +1,6 @@
+---
+movido_por: Luis Tiago - 2026-12-17 - "quando eu pedi para instalar o pipeline neste projeto convem mover os bugs já feitos para a pasta correta, convem montar toda estrutura utilizada por ele"
+---
 # Bug: o controle anda nos menus e não responde dentro do jogo, porque o primeiro boot grava o Pad1 sem nenhum botão vinculado
 
 - **Detectado em:** 2026-12-16 22:46 (chamado #612 do painel, sessão `99441394643140@lid`)
@@ -5,7 +8,7 @@
 - **Classe:** falha funcional
 - **Severidade:** alta. Atinge toda instalação nova; o jogo abre e não dá para jogar. Custo medido: pedido de reembolso ~8 min depois do relato.
 - **Complexidade:** baixa. Um ponto de código, com prova direta no `PCSX2.ini`.
-- **Estado:** corrigido no código em 2026-12-16, sem commit e sem publicar. Falta T3 (teste com controle no PC + versão nova).
+- **Estado:** corrigido (commit `f2aeff7dd`) e testado no Windows; ainda não publicado. **Não testado:** apertar botões dentro do jogo com controle físico. Faltam T3 (esse teste + versão nova) e T4.
 - **Reincidência:** primeira vez (nenhum doc de XBSX2, dsg, Xenia-UWP ou retrobatnew descreve o caso).
 
 ## Sintoma, na ordem que o cliente viveu
