@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     Carregado por dot-source pelos dois publicadores (build-and-upload.ps1 e publish-xbsx2.ps1).
-    Demanda docs/backlog/2026-12-17-publicadores-cumprem-o-contrato-de-publicacao.md (EARS-17 do
+    Demanda docs/manutencao/testado/2026-12-17-publicadores-cumprem-o-contrato-de-publicacao/2026-12-17-publicadores-cumprem-o-contrato-de-publicacao.md (EARS-17 do
     digitalstoregamesproject). Depois do version.json no ar, nesta ordem:
       1. tag anotada publicado/<versao> no commit lido ANTES do build, enviada ao origin;
       2. pipeline.py gerar --finalizacao (pipeline-global; o projeto tem o adaptador .pipeline/ desde

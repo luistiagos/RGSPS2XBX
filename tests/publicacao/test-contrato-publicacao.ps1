@@ -4,7 +4,7 @@
 num repositorio git temporario, com origin descartavel, rclone falso e verificacao do DSG falsa.
 
 .DESCRIPTION
-Demanda docs/backlog/2026-12-17-publicadores-cumprem-o-contrato-de-publicacao.md. Nada aqui fala com o R2, com o
+Demanda docs/manutencao/testado/2026-12-17-publicadores-cumprem-o-contrato-de-publicacao/2026-12-17-publicadores-cumprem-o-contrato-de-publicacao.md. Nada aqui fala com o R2, com o
 GitHub nem com o DSG: o origin e um repositorio --bare em %TEMP%, o rclone e um .cmd falso no PATH e o
 problemas_corrigidos.py e falso, num USERPROFILE temporario ($HOME do PowerShell filho). As variaveis GIT_* sao
 limpas antes (dentro de um hook do git elas apontariam para o repositorio real).

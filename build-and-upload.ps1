@@ -326,7 +326,7 @@ Write-Host "XBSX2 | Target: $Target | Versao: $VersionName | DryRun: $DryRun" -F
 # --- COMMIT DO BUILD (contrato de publicacao) -----------
 # Lido ANTES do build: a tag publicado/<versao> vai neste commit, sem commitar o bump. Commit de outra sessao
 # feito durante o build nao esta no pacote. Com -SkipBuild o commit vem do registro do build (Resolve-PublishCommit).
-# Demanda docs/backlog/2026-12-17-publicadores-cumprem-o-contrato-de-publicacao.md.
+# Demanda docs/manutencao/testado/2026-12-17-publicadores-cumprem-o-contrato-de-publicacao/2026-12-17-publicadores-cumprem-o-contrato-de-publicacao.md.
 . (Join-Path $PROJECT_ROOT "contrato-publicacao.ps1")
 $publishCommit = $null
 if (-not $SkipBuild) {

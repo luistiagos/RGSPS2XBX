@@ -1,10 +1,15 @@
+---
+movido_por: Luis Tiago - 2026-12-17 - "quando eu pedi para instalar o pipeline neste projeto convem mover os bugs já feitos para a pasta correta, convem montar toda estrutura utilizada por ele"
+---
 # Demanda: os publicadores do XBSX2 cumprem o contrato de publicação (AI-assisted)
 
 - **Data:** 2026-12-17
 - **Pedido:** dono, fila de
   `C:\projects\digitalstoregamesproject\docs\modules\chatbot-whatsapp\changes\2026-12-10-problema-corrigido-pela-publicacao\bastao-ganchos-de-publicacao.md`
   (produto 4). Contrato: EARS-17 da `spec.md` e porta 2 do `design.md` dessa pasta.
-- **Estado:** em implementação.
+- **Estado:** T1 a T3 feitas e testadas (pasta `testado/`, desde a instalação do pipeline global em 2026-12-17;
+  antes em `docs/backlog/`). Falta a prova em produção: a próxima publicação do dono, que move esta demanda
+  para `no-ar/` pelo passo 2.
 
 ## O que muda
 
@@ -13,9 +18,11 @@ Depois de a versão estar anunciada (`version.json` no R2), o publicador:
 1. põe a tag anotada `publicado/<versão>` no commit lido **antes do build** e a envia ao `origin`
    (nunca ao `upstream`). Tag já no mesmo commit: segue. Tag noutro commit: avisa e para (tag publicada
    nunca se move);
-2. roda `python "$HOME\.claude\skills\problemas-corrigidos\scripts\problemas_corrigidos.py" --executar --gatilho xbsx2`.
+2. roda `pipeline.py gerar --finalizacao` do pipeline-global e commita só o que o gerador mudou em `docs/`
+   (T3; o projeto tem o adaptador `.pipeline/` desde 2026-12-17);
+3. roda `python "$HOME\.claude\skills\problemas-corrigidos\scripts\problemas_corrigidos.py" --executar --gatilho xbsx2`.
 
-Layout antigo (`docs/bugs/{open,retest,done}/`): não há o passo do gerador do pipeline-global. Falha em
+Falha em
 qualquer passo só avisa e nunca muda o código de saída. Sem anúncio (`-DryRun`, `publish-xbsx2.ps1` sem
 `-Announce`, falha antes do `version.json`): nada roda.
 
@@ -66,6 +73,7 @@ qualquer passo só avisa e nunca muda o código de saída. Sem anúncio (`-DryRu
 |---|---|---|
 | T1 | `contrato-publicacao.ps1` + gancho nos dois publicadores + exceção no `.gitignore` | `tests/publicacao/test-contrato-publicacao.ps1` |
 | T2 | XBSX2 nos mapas do DSG (backend e skill) e do retrobatnew | `tests/unit/test_support_issue.py`, `test_problemas_corrigidos.py`, ensaio `problemas_corrigidos.py` sem `--executar` |
+| T3 | passo do gerador do pipeline em `contrato-publicacao.ps1::Complete-PublishContract` (porte do `publish-guard.ps1` do Lemuroid) e `problemas_corrigidos.py` decidindo o layout pelo `.pipeline/` | `tests/publicacao/test-contrato-publicacao.ps1`, `test_problemas_corrigidos.py` |
 
 ## Execução
 
@@ -85,5 +93,10 @@ qualquer passo só avisa e nunca muda o código de saída. Sem anúncio (`-DryRu
   verde; `test_sem_caminho_absoluto` falha por `log/2026-11-14_19-58-37.log`, anterior a esta mudança.
   `env_local.py --repo REPO_XBSX2` -> `C:\projects\XBSX2`. Ensaio `problemas_corrigidos.py --gatilho xbsx2` (sem
   `--executar`): 74 problemas lidos, 0 transições, 1 divergência anterior (#72).
+- T3, testes (2026-12-17, instalação do pipeline global): `test-contrato-publicacao.ps1` -> 37 casos ok (4 novos:
+  `Get-GeneratorChanges` commita a demanda movida e o `STATUS.md`, deixa de fora a demanda já suja, lista o
+  movimento; gerador ausente vira aviso). `test_problemas_corrigidos.py` -> 28 passed (commit `f87be676` do
+  digitalstoregamesproject: `.pipeline/` na raiz vence o layout do mapa; XBSX2 no layout do pipeline). O passo do
+  gerador ainda não rodou numa publicação real.
 - Produção: a prova é a próxima publicação do dono (tag `publicado/<versão>` no `origin` e a linha da
   verificação no fim). O mapa do backend só vale depois do deploy dele.
