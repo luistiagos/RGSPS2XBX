@@ -29,6 +29,8 @@ pcsx2.snapshot_*
 svnrev.h
 
 /build*
+# O publicador e versionado (demanda docs/backlog/2026-12-17-publicadores-cumprem-o-contrato-de-publicacao.md).
+!/build-and-upload.ps1
 /obj-*
 *.obj
 

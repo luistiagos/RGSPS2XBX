@@ -41,6 +41,8 @@
 
     6. ANUNCIO (version.json)
        - Publica rgs/xbsx2/version.json com Cache-Control: max-age=300.
+       - Logo depois: contrato de publicacao (contrato-publicacao.ps1): tag publicado/<VersionName> no commit
+         de antes do build, enviada ao origin, e problemas_corrigidos.py do DSG. Falha ali so avisa.
 
     7. PURGA DO CACHE DE BORDA (Cloudflare)
        - Purga os links publicos na API da Cloudflare caso CF_API_TOKEN e CF_ZONE_ID
@@ -233,6 +235,16 @@ if (-not $VersionName) {
 
 Write-Host "XBSX2 Target: $Target | Versao: $VersionName" -ForegroundColor Cyan
 
+# --- COMMIT DO BUILD (contrato de publicacao) ---------
+# Lido ANTES do build: a tag publicado/<versao> vai neste commit, sem commitar o bump. Com -SkipBuild o commit
+# vem do registro do build (Resolve-PublishCommit). Demanda
+# docs/backlog/2026-12-17-publicadores-cumprem-o-contrato-de-publicacao.md.
+. (Join-Path $PROJECT_ROOT "contrato-publicacao.ps1")
+$publishCommit = $null
+if (-not $SkipBuild) {
+    $publishCommit = Show-PublishBuildCommit -RepoRoot $PROJECT_ROOT -VersionName $VersionName
+}
+
 # --- STEP 1: BUILD ------------------------------------
 $msbuild = Find-MSBuild
 
@@ -326,6 +338,10 @@ if ($Target -eq 'All' -or $Target -eq 'One') {
         HistoryName  = "xbsx2-one-$VersionName.msixbundle"
     }
 }
+
+# Build feito agora: registra o commit de cada pacote. -SkipBuild: le o commit do registro (ou fica sem tag).
+$publishCommit = Resolve-PublishCommit -RepoRoot $PROJECT_ROOT -Files @($itemsToPublish | ForEach-Object { $_.LocalPath }) `
+    -Built (-not $SkipBuild) -BuildCommit $publishCommit -VersionName $VersionName
 
 # --- STEP 2: VERIFICACAO E METADADOS ------------------
 Print-Step "PASSO 2/8: Verificacao de Integridade e Metadados"
@@ -492,6 +508,13 @@ if ($DryRun) {
     Invoke-R2Rclone $rclone $cfg copyto $versionJsonFile "$distDest/version.json" @s3Flags @jsonHeaders
     if ($LASTEXITCODE -ne 0) { throw "rclone copyto falhou para version.json" }
     Write-Host "  OK: version.json publicado com sucesso" -ForegroundColor Green
+
+    # --- CONTRATO DE PUBLICACAO ---
+    # Daqui em diante a versao esta no ar: o gancho roda AQUI, antes da purga (que ainda pode lancar) e da
+    # verificacao publica. Tag publicado/<versao> e problemas_corrigidos.py do DSG. Nunca lanca.
+    Print-Step "CONTRATO DE PUBLICACAO: tag publicado/$VersionName e problemas conhecidos"
+    $null = Complete-PublishContract -RepoRoot $PROJECT_ROOT -VersionName $VersionName -Commit $publishCommit
+    $global:LASTEXITCODE = 0
 }
 
 # --- STEP 7: PURGA DE CACHE (Cloudflare) --------------
